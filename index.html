@@ -219,6 +219,10 @@
           <button type="button" id="openAddSubcodeBtn" class="px-3 py-1.5 rounded-lg bg-ocean-800 hover:bg-ocean-900 text-white text-xs font-bold transition shadow-sm">
             + Tambah Subkode / Stasiun
           </button>
+
+          <button type="button" id="quickResetBtn" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+            🔄 Reset Data
+          </button>
         </div>
       </div>
 
@@ -1516,6 +1520,7 @@
 
       // Clear Modal
       document.getElementById('clearAllBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
+      document.getElementById('quickResetBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
       document.getElementById('cancelClearBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
       document.getElementById('confirmClearBtn').addEventListener('click', () => {
         state.counts = {};
