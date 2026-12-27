@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Input kalkulator plankton-Goran</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS for Excel (.xlsx) Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              900: '#083A4F',
+              800: '#0B4F6C',
+              700: '#0E7490',
+              100: '#E0F2F7',
+              50: '#F0F9FC',
+            },
+            emeraldlab: {
+              700: '#047857',
+              600: '#059669',
+              500: '#10B981',
+              100: '#D1FAE5',
+              50: '#ECFDF5',
+            },
+            surface: '#F4F9F9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F4F9F9;
+      color: #0F172A;
+    }
+    .lab-card {
+      background: #FFFFFF;
+      border: 1px solid #DDE8E8;
+      border-radius: 1rem;
+      box-shadow: 0 4px 18px -6px rgba(11, 79, 108, 0.08), 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    /* Excel-style Matrix Grid */
+    .excel-matrix {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .excel-matrix th,
+    .excel-matrix td {
+      border: 1px solid #CBD5E1;
+    }
+    .excel-matrix .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    .excel-cell-input {
+      width: 100%;
+      min-width: 72px;
+      background: transparent;
+      text-align: right;
+      padding: 6px 8px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: background-color 0.12s ease;
+    }
+    .excel-cell-input:focus {
+      background-color: #ECFDF5;
+      box-shadow: inset 0 0 0 2px #059669;
+    }
+    .excel-cell-input::-webkit-inner-spin-button,
+    .excel-cell-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .autocomplete-list {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .autocomplete-item:hover {
+      background-color: #ECFDF5;
+      color: #047857;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #EEF5F5; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #B0CFD4; border-radius: 999px; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim { animation: fadeSlide 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased flex flex-col">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ocean-800 to-emeraldlab-600 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18h8M3 22h18M14 22a7 7 0 1 0 0-14h-1M9 14h2M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display text-lg font-extrabold text-ocean-900 tracking-tight leading-tight">
+              Input kalkulator plankton-Goran
+            </h1>
+            <p class="text-[11px] font-medium text-emeraldlab-700">
+              Laboratorium Analisis Plankton &amp; Bentos
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="autoSaveBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emeraldlab-50 border border-emeraldlab-200 text-emeraldlab-700 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emeraldlab-500 animate-pulse"></span>
+            <span id="autoSaveText">Tersimpan otomatis</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold">
+            DB: <span id="headerDbCount">0</span> genus
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-50 border border-ocean-100 text-ocean-800 text-xs font-semibold">
+            Subkode: <span id="headerSubcodeCount">0</span>
+          </span>
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition shadow-sm" title="Pilih file database_genus_4.csv">
+            📂 Import CSV Genus
+            <input type="file" id="headerCsvUploadInput" accept=".csv" class="hidden" />
+          </label>
+          <button id="backupJsonBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-ocean-700 text-ocean-800 text-xs font-semibold transition">
+            Backup JSON
+          </button>
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emeraldlab-600 text-emeraldlab-700 text-xs font-semibold transition">
+            Restore
+            <input type="file" id="jsonRestoreInput" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Horizontal Navigation Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto -mb-px" aria-label="Menu Utama">
+        <button type="button" data-main-tab="viewMatrix" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emeraldlab-600 text-ocean-900 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>📋</span> Input Matriks (Excel-Style)
+        </button>
+        <button type="button" data-main-tab="viewRekap" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>📊</span> Rekap &amp; Indeks Ekologi
+        </button>
+        <button type="button" data-main-tab="viewDatabase" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🗄️</span> Database Genus &amp; WoRMS
+        </button>
+        <button type="button" data-main-tab="viewExport" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>📥</span> Export Excel
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- ===================================================== -->
+    <!-- VIEW 1: INPUT MATRIKS (EXCEL-STYLE)                   -->
+    <!-- ===================================================== -->
+    <div id="viewMatrix" class="main-view space-y-4">
+
+      <!-- Toolbar: Kode Sampel, Kategori, Display Toggle, Add Subcode -->
+      <div class="lab-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label for="inputKodeSampel" class="text-xs font-bold text-slate-500 uppercase tracking-wide whitespace-nowrap">Kode Sampel:</label>
+            <input id="inputKodeSampel" type="text" value="Desember 2026"
+              class="w-40 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40 focus:border-emeraldlab-500" />
+          </div>
+
+          <div class="flex items-center bg-surface p-1 rounded-lg border border-slate-200">
+            <button type="button" data-cat="Fitoplankton" class="cat-btn px-3 py-1.5 rounded-md text-xs font-bold transition bg-ocean-800 text-white shadow-sm">
+              Fitoplankton
+            </button>
+            <button type="button" data-cat="Zooplankton" class="cat-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white">
+              Zooplankton
+            </button>
+            <button type="button" data-cat="Bentos" class="cat-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white">
+              Bentos
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Display Mode Toggle -->
+          <div class="flex items-center bg-surface p-1 rounded-lg border border-slate-200">
+            <button type="button" id="modeCacahanBtn" class="px-3 py-1.5 rounded-md text-xs font-bold transition bg-emeraldlab-600 text-white shadow-sm">
+              Input Cacahan (n)
+            </button>
+            <button type="button" id="modeKelimpahanBtn" class="px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white">
+              Hasil Kelimpahan
+            </button>
+          </div>
+
+          <button type="button" id="toggleParamsBtn" class="px-3 py-1.5 rounded-lg border border-ocean-200 bg-ocean-50 hover:bg-ocean-100 text-ocean-800 text-xs font-bold transition">
+            ⚙️ Parameter Subkode
+          </button>
+
+          <button type="button" id="openAddSubcodeBtn" class="px-3 py-1.5 rounded-lg bg-ocean-800 hover:bg-ocean-900 text-white text-xs font-bold transition shadow-sm">
+            + Tambah Subkode / Stasiun
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Per-Subcode Parameter Drawer -->
+      <div id="paramsDrawer" class="hidden lab-card p-4 space-y-3 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-sm font-bold text-ocean-900">
+              Parameter Per Subkode (<span id="paramDrawerCat">Fitoplankton</span>)
+            </h3>
+            <p id="paramDrawerHint" class="text-[11px] text-slate-500">
+              Rumus Strip SRC: No/mL = (C × 1000) / (L × D × W × S) · Kelimpahan = ROUND_HALF_UP(No/mL × (Vt / Vd) × fp)
+            </p>
+          </div>
+          <button type="button" id="closeParamsBtn" class="text-xs font-semibold text-slate-400 hover:text-slate-700">Tutup ✕</button>
+        </div>
+        <div id="paramsDrawerBody" class="overflow-x-auto rounded-lg border border-slate-200"></div>
+      </div>
+
+      <!-- Quick Add Genus Bar + Recent Chips -->
+      <div class="lab-card p-3.5 space-y-2.5">
+        <div class="flex flex-col md:flex-row md:items-center gap-2.5">
+          <div class="relative flex-1">
+            <input id="quickGenusSearch" type="text" autocomplete="off"
+              placeholder="+ Tambah Genus ke Tabel (ketik beberapa huruf, mis: Chaetoceros, Navicula, Nereis...)"
+              class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40 focus:border-emeraldlab-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35"/>
+            </svg>
+            <div id="quickAutocomplete" class="hidden autocomplete-list absolute z-30 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100"></div>
+          </div>
+          <button type="button" id="quickAddGenusBtn" class="px-4 py-2 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition shrink-0">
+            + Tambah Baris Genus
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-ocean-800 mr-1">⚡ Genus Sebelumnya:</span>
+          <div id="recentGenusChips" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 italic">Klik cepat untuk menambahkan genus yang sering dipakai.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXCEL-STYLE MATRIX TABLE -->
+      <div class="lab-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="excel-matrix text-xs">
+            <thead id="matrixThead"></thead>
+            <tbody id="matrixTbody"></tbody>
+            <tfoot id="matrixTfoot"></tfoot>
+          </table>
+        </div>
+        <div class="px-4 py-2 bg-surface border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>💡 Klik langsung sel mana saja di bawah kolom <b>Kode Lab</b> untuk mengetik cacahan (<code>n</code>). Tekan <b>Enter</b> atau <b>Tab</b> untuk pindah cepat.</span>
+          <span id="matrixUnitLabel" class="font-bold text-ocean-800">Satuan: sel/m³ (ROUND_HALF_UP)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 2: REKAP & INDEKS EKOLOGI                        -->
+    <!-- ===================================================== -->
+    <div id="viewRekap" class="main-view hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="lab-card p-4">
+          <p class="text-xs font-medium text-slate-500">Total Subkode / Stasiun</p>
+          <p id="kpiStations" class="font-display text-2xl font-extrabold text-ocean-900 mt-1">0</p>
+        </div>
+        <div class="lab-card p-4">
+          <p class="text-xs font-medium text-slate-500">Total Taksa Terinput</p>
+          <p id="kpiTaxa" class="font-display text-2xl font-extrabold text-emeraldlab-600 mt-1">0</p>
+        </div>
+        <div class="lab-card p-4">
+          <p class="text-xs font-medium text-slate-500">Total Individu Tercacah (n)</p>
+          <p id="kpiIndividuals" class="font-display text-2xl font-extrabold text-ocean-700 mt-1">0</p>
+        </div>
+        <div class="lab-card p-4">
+          <p class="text-xs font-medium text-slate-500">Rata-rata H' (Shannon)</p>
+          <p id="kpiAvgH" class="font-display text-2xl font-extrabold text-emeraldlab-700 mt-1">0.0000</p>
+        </div>
+      </div>
+
+      <div class="lab-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display text-sm font-bold text-ocean-900">Ringkasan Indeks Ekologi per Subkode</h2>
+          <select id="filterCatRekap" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+            <option value="ALL">Semua Kategori</option>
+            <option value="Fitoplankton">Fitoplankton</option>
+            <option value="Zooplankton">Zooplankton</option>
+            <option value="Bentos">Bentos</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-ocean-800 text-white uppercase text-[11px]">
+              <tr>
+                <th class="px-3 py-2.5">Subkode</th>
+                <th class="px-3 py-2.5">Kategori</th>
+                <th class="px-3 py-2.5 text-right">Faktor Pengali</th>
+                <th class="px-3 py-2.5 text-right">Taksa (S)</th>
+                <th class="px-3 py-2.5 text-right">Kelimpahan (N)</th>
+                <th class="px-3 py-2.5 text-right">H' (Shannon)</th>
+                <th class="px-3 py-2.5 text-right">E (Pielou)</th>
+                <th class="px-3 py-2.5 text-right">C (Simpson)</th>
+                <th class="px-3 py-2.5 text-right">d (Margalef)</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 3: DATABASE GENUS & WoRMS                        -->
+    <!-- ===================================================== -->
+    <div id="viewDatabase" class="main-view hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 lab-card p-5 space-y-5">
+          <div>
+            <h2 class="font-display text-sm font-bold text-ocean-900">Import database_genus.csv</h2>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">Unggah file CSV 3 kolom (<code>Jenis, Kelas, Genus</code>) untuk memuat seluruh 2.361 genus secara permanen ke browser.</p>
+            <label class="cursor-pointer inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white text-xs font-bold transition shadow-sm">
+              📂 Import database_genus.csv
+              <input type="file" id="csvUploadInput" accept=".csv" class="hidden" />
+            </label>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <div class="space-y-2.5">
+            <h3 class="font-display text-sm font-bold text-ocean-900">Pencarian API WoRMS (Online)</h3>
+            <div class="flex gap-2">
+              <input id="wormsQueryInput" type="text" placeholder="Nama genus tanpa sp. (mis: Noctiluca)"
+                class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40" />
+              <button id="wormsSearchBtn" type="button" class="px-4 py-2 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold transition">
+                Cari
+              </button>
+            </div>
+            <div id="wormsResultBox" class="hidden rounded-lg p-3 text-xs border"></div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <form id="manualGenusForm" class="space-y-3">
+            <h3 class="font-display text-sm font-bold text-ocean-900">Tambah Genus Manual</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="manualJenis" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium bg-white">
+                <option value="Fitoplankton">Fitoplankton</option>
+                <option value="Zooplankton">Zooplankton</option>
+                <option value="Bentos">Bentos</option>
+              </select>
+              <input id="manualKelas" type="text" required placeholder="KELAS"
+                class="px-3 py-2 rounded-lg border border-slate-300 text-xs uppercase" />
+            </div>
+            <input id="manualGenus" type="text" required placeholder="Nama genus (mis: Actinocylus sp.)"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition">
+              💾 Simpan Genus
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 lab-card p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-ocean-50 text-ocean-800 border border-ocean-100">Fito: <span id="dbCountFito">0</span></span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Zoo: <span id="dbCountZoo">0</span></span>
+              <span class="px-2.5 py-1 rounded-full bg-emeraldlab-50 text-emeraldlab-700 border border-emeraldlab-100">Bentos: <span id="dbCountBentos">0</span></span>
+            </div>
+            <input id="dbSearchInput" type="text" placeholder="Cari genus atau kelas..."
+              class="w-full sm:w-56 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40" />
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-slate-200 max-h-[460px] overflow-y-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-ocean-50 text-ocean-900 sticky top-0 uppercase text-[11px]">
+                <tr>
+                  <th class="px-3 py-2">Jenis</th>
+                  <th class="px-3 py-2">Kelas</th>
+                  <th class="px-3 py-2">Genus (Ilmiah)</th>
+                </tr>
+              </thead>
+              <tbody id="dbTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 4: EXPORT EXCEL                                  -->
+    <!-- ===================================================== -->
+    <div id="viewExport" class="main-view hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="lab-card p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-emeraldlab-50 text-emeraldlab-700 text-[11px] font-bold">File Perhitungan Lengkap</span>
+            <h2 class="font-display text-lg font-extrabold text-ocean-900">Hitung_Data_Plankton.xlsx</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Berisi parameter perhitungan per subkode, data cacahan, kolom <code>pilnpi</code> &amp; <code>pi²</code>, serta ringkasan indeks ekologi:
+            </p>
+            <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside pt-1">
+              <li><b>Fito hit</b> &amp; <b>ni hit fito</b></li>
+              <li><b>Zoo hit</b> &amp; <b>ni hit zoo</b></li>
+              <li><b>Bentos hit</b> (jika ada data Bentos)</li>
+            </ul>
+          </div>
+          <button id="exportHitungBtn" type="button" class="w-full py-3 rounded-xl bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-sm font-bold shadow-md transition">
+            📥 Download Hitung_Data_Plankton.xlsx
+          </button>
+        </div>
+
+        <div class="lab-card p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-ocean-50 text-ocean-800 text-[11px] font-bold">File Laporan Bersih</span>
+            <h2 class="font-display text-lg font-extrabold text-ocean-900">Hasil_Data_Plankton.xlsx</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Format matriks bersih (<code>ORGANISME</code> | <code>Kode Lab</code>) tanpa angka di belakang koma (<code>ROUND_HALF_UP</code>):
+            </p>
+            <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside pt-1">
+              <li><b>Fito</b> (sel/m³)</li>
+              <li><b>Zoo</b> (Ind/m³)</li>
+              <li><b>Bentos</b> (ind/m²) — jika ada data Bentos</li>
+            </ul>
+          </div>
+          <button id="exportHasilBtn" type="button" class="w-full py-3 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white text-sm font-bold shadow-md transition">
+            📥 Download Hasil_Data_Plankton.xlsx
+          </button>
+        </div>
+      </div>
+
+      <div class="lab-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-rose-200 bg-rose-50/40">
+        <div>
+          <h3 class="font-display text-sm font-bold text-rose-800">Reset / Hapus Semua Data</h3>
+          <p class="text-xs text-rose-700/80">Menghapus seluruh angka cacahan pada matriks dan data auto-save di browser untuk memulai proyek baru. Database genus Anda tetap tersimpan aman.</p>
+        </div>
+        <button id="clearAllBtn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0">
+          🗑️ Reset / Hapus Semua Data
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: ADD SUBCODE -->
+  <div id="addSubcodeModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
+      <h3 class="font-display text-sm font-bold text-ocean-900">Tambah Subkode / Stasiun Baru</h3>
+      <p class="text-xs text-slate-500">Subkode akan langsung ditambahkan sebagai kolom baru di sebelah kanan <b>Kode Lab</b>.</p>
+      <input id="newSubcodeInput" type="text" placeholder="Contoh: 3769"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40" />
+      <div class="flex justify-end gap-2">
+        <button id="cancelAddSubcodeBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600">Batal</button>
+        <button id="confirmAddSubcodeBtn" type="button" class="px-4 py-2 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-xs font-bold text-white">Tambahkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM CLEAR -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
+      <h3 class="font-display text-sm font-bold text-ocean-900">Konfirmasi Kosongkan</h3>
+      <p class="text-xs text-slate-600">Yakin ingin mengosongkan semua angka cacahan di tabel matriks?</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelClearBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600">Batal</button>
+        <button id="confirmClearBtn" type="button" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Ya, Kosongkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // ========================================================
+    // 1. STARTER DATABASE (matching user's screenshot genera)
+    // ========================================================
+    const DEFAULT_GENUS_DB = [
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Actinocylus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Amphora sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Asterionella sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Bacteriastrum sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Biddulphia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Campylodiscus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cerataulina sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Chaetoceros sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Climacosphaenia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cocconeis sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Corethron sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Coscinodiscus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cyclotella sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cylindrotheca sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Ditylum sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Navicula sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Nitzschia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Rhizosolenia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Skeletonema sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Thalassiothrix sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Ceratium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Dinophysis sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Noctiluca sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Peridinium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Trichodesmium sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Corycaeus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Euterpina sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Nauplius (stadia)' },
+      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Oithona sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Paracalanus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'PROTOZOA', Genus: 'Tintinnopsis sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'UROCHORDATA', Genus: 'Oikopleura sp.' },
+      { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Anadara sp.' },
+      { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Mytilus sp.' },
+      { Jenis: 'Bentos', Kelas: 'CRUSTACEAE', Genus: 'Penaeus sp.' },
+      { Jenis: 'Bentos', Kelas: 'GASTROPODA', Genus: 'Cerithium sp.' },
+      { Jenis: 'Bentos', Kelas: 'POLYCHAETA', Genus: 'Nereis sp.' },
+    ];
+
+    const DEFAULT_SUBCODES = ['2884', '3763', '3764', '3765', '3766', '3767', '3768'];
+
+    const STORAGE_KEY = 'kalkulator_plankton_goran_v2';
+
+    let state = {
+      kodeSampel: 'Desember 2026',
+      kategori: 'Fitoplankton',
+      displayMode: 'cacahan', // 'cacahan' | 'kelimpahan'
+      subcodes: [...DEFAULT_SUBCODES],
+      activeRows: {
+        Fitoplankton: [
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Actinocylus sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Amphora sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Asterionella sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Bacteriastrum sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Biddulphia sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Campylodiscus sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Cerataulina sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Chaetoceros sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Climacosphaenia sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Cocconeis sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Corethron sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Coscinodiscus sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Cyclotella sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Cylindrotheca sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Ditylum sp.' },
+        ],
+        Zooplankton: [
+          { kelas: 'CRUSTACEAE', genus: 'Nauplius (stadia)' },
+          { kelas: 'CRUSTACEAE', genus: 'Paracalanus sp.' },
+          { kelas: 'PROTOZOA', genus: 'Tintinnopsis sp.' },
+        ],
+        Bentos: [
+          { kelas: 'BIVALVIA', genus: 'Anadara sp.' },
+          { kelas: 'POLYCHAETA', genus: 'Nereis sp.' },
+        ],
+      },
+      // counts["Fitoplankton||BACILLARIOPHYCEAE||Chaetoceros sp.||2884"] = 12
+      counts: {},
+      // params["Fitoplankton||2884"] = { metode, L, D, W, S, Vd, Vt, fp } OR { A, u }
+      params: {},
+      genusDb: [...DEFAULT_GENUS_DB],
+      recentGenera: [], // [{ jenis, kelas, genus }]
+    };
+
+    // ========================================================
+    // 2. HELPERS: ROUND_HALF_UP, DOT FORMAT, SCIENTIFIC NAME
+    // ========================================================
+    function roundHalfUp(val) {
+      return Math.floor(Number(val) + 0.5 + 1e-12);
+    }
+
+    function fmtDot(num) {
+      return Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatScientificHtml(name) {
+      const clean = String(name || '').trim();
+      const lower = clean.toLowerCase();
+      if (lower.startsWith('larva') || lower.startsWith('nauplius')) return escapeHtml(clean);
+      const m = clean.match(/^([A-Za-z\-]+)(\s+.*)?$/);
+      if (m) {
+        const genus = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+        return `<em>${escapeHtml(genus)}</em>${escapeHtml(m[2] || '')}`;
+      }
+      return escapeHtml(clean);
+    }
+
+    function normalizeJenis(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (s.includes('zoo')) return 'Zooplankton';
+      if (s.includes('bent')) return 'Bentos';
+      return 'Fitoplankton';
+    }
+
+    function countKey(jenis, kelas, genus, subcode) {
+      return `${jenis}||${kelas}||${genus}||${subcode}`;
+    }
+
+    function paramKey(jenis, subcode) {
+      return `${jenis}||${subcode}`;
+    }
+
+    function getParams(jenis, subcode) {
+      const k = paramKey(jenis, subcode);
+      if (!state.params[k]) {
+        state.params[k] = jenis === 'Bentos'
+          ? { A: 0.05, u: 1 }
+          : { metode: 'Strip SRC', L: 20, D: 1, W: 1, S: jenis === 'Zooplankton' ? 100 : 15, Vd: 0.05, Vt: 50, fp: 1 };
+      }
+      return state.params[k];
+    }
+
+    function calcFaktor(jenis, subcode) {
+      const p = getParams(jenis, subcode);
+      if (jenis === 'Bentos') {
+        const area = (Number(p.A) || 0.05) * (Number(p.u) || 1);
+        return area > 0 ? 1.0 / area : 0;
+      }
+      if (p.metode === 'Sensus SRC') {
+        const vd = Number(p.Vd) || 0.05;
+        return vd > 0 ? ((Number(p.Vt) || 50) / vd) * (Number(p.fp) || 1) : 0;
+      }
+      const volObs = ((Number(p.L) || 20) * (Number(p.D) || 1) * (Number(p.W) || 1) * (Number(p.S) || 1)) / 1000.0;
+      const denom = volObs * (Number(p.Vd) || 0.05);
+      return denom > 0 ? ((Number(p.Vt) || 50) / denom) * (Number(p.fp) || 1) : 0;
+    }
+
+    function getSatuan(jenis) {
+      if (jenis === 'Bentos') return 'ind/m²';
+      if (jenis === 'Zooplankton') return 'Ind/m³';
+      return 'sel/m³';
+    }
+
+    function calcIndices(abundArr) {
+      const present = abundArr.filter(v => v > 0);
+      const S = present.length;
+      const N = present.reduce((a, b) => a + b, 0);
+      if (S === 0 || N <= 0) return { S: 0, N: 0, H: 0, E: 0, C: 0, d: 0 };
+      let H = 0, C = 0;
+      present.forEach(n => {
+        const p = n / N;
+        H += -p * Math.log(p);
+        C += p * p;
+      });
+      return {
+        S, N, H,
+        E: S > 1 ? H / Math.log(S) : 0,
+        C,
+        d: N > 1 ? (S - 1) / Math.log(N) : 0,
+      };
+    }
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-ocean-800' : 'bg-emeraldlab-600';
+      div.className = `toast-anim pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white ${bg}`;
+      div.textContent = msg;
+      c.appendChild(div);
+      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 220); }, 2500);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    // ========================================================
+    // 3. RENDER MATRIX TABLE (EXCEL-STYLE)
+    // ========================================================
+    function renderMatrix() {
+      const jenis = state.kategori;
+      const rows = state.activeRows[jenis] || [];
+      const subcodes = state.subcodes;
+      const isCacahan = state.displayMode === 'cacahan';
+      const satuan = getSatuan(jenis);
+
+      document.getElementById('headerDbCount').textContent = fmtDot(state.genusDb.length);
+      document.getElementById('headerSubcodeCount').textContent = subcodes.length;
+      document.getElementById('matrixUnitLabel').textContent = `Satuan: ${satuan} (ROUND_HALF_UP)`;
+      document.getElementById('inputKodeSampel').value = state.kodeSampel;
+
+      // THEAD (Row 1: ORGANISME rowspan=2 | Kode Lab colspan=N, Row 2: subcodes)
+      const thead = document.getElementById('matrixThead');
+      thead.innerHTML = `
+        <tr class="bg-ocean-800 text-white">
+          <th rowspan="2" class="sticky-col bg-ocean-800 px-4 py-2.5 text-center font-display text-xs font-bold min-w-[230px]">
+            ORGANISME
+          </th>
+          <th colspan="${subcodes.length}" class="px-3 py-1.5 text-center font-display text-xs font-bold tracking-wide">
+            Kode Lab (${escapeHtml(state.kodeSampel)})
+          </th>
+        </tr>
+        <tr class="bg-ocean-700 text-white">
+          ${subcodes.map(sc => `
+            <th class="px-2 py-1.5 text-center font-mono text-xs font-bold min-w-[92px]">
+              <div class="flex items-center justify-center gap-1">
+                <span>${escapeHtml(sc)}</span>
+                ${subcodes.length > 1 ? `<button type="button" data-del-sc="${escapeHtml(sc)}" title="Hapus subkode ${escapeHtml(sc)}" class="del-sc-btn text-sky-200 hover:text-rose-200 text-[10px] leading-none">✕</button>` : ''}
+              </div>
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      // Group rows by Class
+      const classMap = {};
+      rows.forEach(r => {
+        if (!classMap[r.kelas]) classMap[r.kelas] = [];
+        classMap[r.kelas].push(r.genus);
+      });
+
+      const tbody = document.getElementById('matrixTbody');
+      let bodyHtml = '';
+      Object.keys(classMap).sort().forEach(kelas => {
+        bodyHtml += `
+          <tr class="bg-ocean-100/70">
+            <td colspan="${subcodes.length + 1}" class="sticky-col bg-ocean-100/70 px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900 uppercase tracking-wide">
+              ${escapeHtml(kelas)}
+            </td>
+          </tr>
+        `;
+        classMap[kelas].sort().forEach(genus => {
+          bodyHtml += `<tr class="hover:bg-slate-50/70">`;
+          bodyHtml += `
+            <td class="sticky-col bg-white px-3 py-1 font-medium text-slate-900 whitespace-nowrap">
+              <div class="flex items-center justify-between gap-2">
+                <span>${formatScientificHtml(genus)}</span>
+                <button type="button" data-del-row-kelas="${escapeHtml(kelas)}" data-del-row-genus="${escapeHtml(genus)}"
+                  title="Hapus baris" class="del-row-btn text-slate-300 hover:text-rose-500 text-[10px] font-bold">✕</button>
+              </div>
+            </td>
+          `;
+          subcodes.forEach(sc => {
+            const k = countKey(jenis, kelas, genus, sc);
+            const rawN = Number(state.counts[k] || 0);
+            if (isCacahan) {
+              bodyHtml += `
+                <td class="p-0 bg-white">
+                  <input type="number" min="0" step="1" data-ckey="${escapeHtml(k)}" data-genus="${escapeHtml(genus)}" data-kelas="${escapeHtml(kelas)}"
+                    value="${rawN > 0 ? rawN : ''}" placeholder="0"
+                    class="excel-cell-input text-xs font-medium text-slate-800" />
+                </td>
+              `;
+            } else {
+              const f = calcFaktor(jenis, sc);
+              const abund = rawN > 0 ? roundHalfUp(rawN * f) : 0;
+              bodyHtml += `
+                <td class="px-2.5 py-1.5 text-right font-mono text-xs ${abund > 0 ? 'font-semibold text-ocean-900' : 'text-slate-400'}">
+                  ${fmtDot(abund)}
+                </td>
+              `;
+            }
+          });
+          bodyHtml += `</tr>`;
+        });
+      });
+      tbody.innerHTML = bodyHtml || `<tr><td colspan="${subcodes.length + 1}" class="px-4 py-8 text-center text-slate-400">Belum ada baris genus. Tambahkan lewat kotak pencarian di atas.</td></tr>`;
+
+      // TFOOT: Summary Rows
+      const idxPerSc = subcodes.map(sc => {
+        const f = calcFaktor(jenis, sc);
+        const abundList = rows.map(r => {
+          const n = Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0);
+          return n > 0 ? roundHalfUp(n * f) : 0;
+        });
+        return calcIndices(abundList);
+      });
+
+      const tfoot = document.getElementById('matrixTfoot');
+      tfoot.innerHTML = `
+        <tr class="bg-slate-50 font-bold text-ocean-900">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Jumlah Taksa (S)</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${fmtDot(x.S)}</td>`).join('')}
+        </tr>
+        <tr class="bg-emeraldlab-50 font-extrabold text-emeraldlab-700">
+          <td class="sticky-col bg-emeraldlab-50 px-3 py-1.5">Total Kelimpahan (${satuan})</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${fmtDot(x.N)}</td>`).join('')}
+        </tr>
+        <tr class="bg-slate-50 font-semibold text-slate-700">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Keragaman (H')</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.H.toFixed(4)}</td>`).join('')}
+        </tr>
+        <tr class="bg-slate-50 font-semibold text-slate-700">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Keseragaman (E)</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.E.toFixed(4)}</td>`).join('')}
+        </tr>
+        <tr class="bg-slate-50 font-semibold text-slate-700 border-b-2 border-ocean-800">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Dominansi (C)</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.C.toFixed(4)}</td>`).join('')}
+        </tr>
+      `;
+
+      // Bind Inline Input Events
+      tbody.querySelectorAll('.excel-cell-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const val = parseInt(inp.value, 10);
+          if (!isNaN(val) && val > 0) {
+            state.counts[inp.dataset.ckey] = val;
+            pushRecentGenus(jenis, inp.dataset.kelas, inp.dataset.genus);
+          } else {
+            delete state.counts[inp.dataset.ckey];
+          }
+          saveState();
+          updateSummaryOnly();
+          renderRecentChips();
+          renderRekap();
+        });
+      });
+
+      // Bind Delete Subcode
+      thead.querySelectorAll('.del-sc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sc = btn.dataset.delSc;
+          state.subcodes = state.subcodes.filter(x => x !== sc);
+          saveState();
+          renderAll();
+          showToast(`Subkode ${sc} dihapus.`, 'info');
+        });
+      });
+
+      // Bind Delete Row
+      tbody.querySelectorAll('.del-row-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.delRowKelas;
+          const g = btn.dataset.delRowGenus;
+          state.activeRows[jenis] = state.activeRows[jenis].filter(r => !(r.kelas === k && r.genus === g));
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function updateSummaryOnly() {
+      const jenis = state.kategori;
+      const rows = state.activeRows[jenis] || [];
+      const subcodes = state.subcodes;
+      const satuan = getSatuan(jenis);
+      const idxPerSc = subcodes.map(sc => {
+        const f = calcFaktor(jenis, sc);
+        const abundList = rows.map(r => {
+          const n = Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0);
+          return n > 0 ? roundHalfUp(n * f) : 0;
+        });
+        return calcIndices(abundList);
+      });
+      document.getElementById('matrixTfoot').innerHTML = `
+        <tr class="bg-slate-50 font-bold text-ocean-900">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Jumlah Taksa (S)</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${fmtDot(x.S)}</td>`).join('')}
+        </tr>
+        <tr class="bg-emeraldlab-50 font-extrabold text-emeraldlab-700">
+          <td class="sticky-col bg-emeraldlab-50 px-3 py-1.5">Total Kelimpahan (${satuan})</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${fmtDot(x.N)}</td>`).join('')}
+        </tr>
+        <tr class="bg-slate-50 font-semibold text-slate-700">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Keragaman (H')</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.H.toFixed(4)}</td>`).join('')}
+        </tr>
+        <tr class="bg-slate-50 font-semibold text-slate-700">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Keseragaman (E)</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.E.toFixed(4)}</td>`).join('')}
+        </tr>
+        <tr class="bg-slate-50 font-semibold text-slate-700 border-b-2 border-ocean-800">
+          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Dominansi (C)</td>
+          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.C.toFixed(4)}</td>`).join('')}
+        </tr>
+      `;
+    }
+
+    // ========================================================
+    // 4. PARAMETER DRAWER PER SUBCODE (PLANKTON VS BENTOS)
+    // ========================================================
+    function renderParamsDrawer() {
+      const jenis = state.kategori;
+      document.getElementById('paramDrawerCat').textContent = jenis;
+      document.getElementById('paramDrawerHint').textContent = jenis === 'Bentos'
+        ? 'Rumus khusus Bentos: Kelimpahan (ind/m²) = ROUND_HALF_UP(n / (A × u)). Parameter plankton tidak digunakan.'
+        : 'Rumus Strip SRC: No/mL = (C × 1000) / (L × D × W × S) · Kelimpahan = ROUND_HALF_UP(No/mL × (Vt / Vd) × fp)';
+
+      const body = document.getElementById('paramsDrawerBody');
+      if (jenis === 'Bentos') {
+        body.innerHTML = `
+          <table class="w-full text-xs">
+            <thead class="bg-emeraldlab-50 text-emeraldlab-700">
+              <tr>
+                <th class="px-3 py-2 text-left">Subkode</th>
+                <th class="px-3 py-2 text-right">Luas Area A (m²)</th>
+                <th class="px-3 py-2 text-right">Ulangan u</th>
+                <th class="px-3 py-2 text-right">Faktor (1/(A×u))</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.subcodes.map(sc => {
+                const p = getParams('Bentos', sc);
+                return `<tr>
+                  <td class="px-3 py-1.5 font-mono font-bold text-ocean-900">${escapeHtml(sc)}</td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="0.001" data-p-sc="${escapeHtml(sc)}" data-p-key="A" value="${p.A}" class="p-inp w-20 text-right border border-slate-300 rounded px-2 py-1" /></td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="1" min="1" data-p-sc="${escapeHtml(sc)}" data-p-key="u" value="${p.u}" class="p-inp w-16 text-right border border-slate-300 rounded px-2 py-1" /></td>
+                  <td class="px-3 py-1.5 text-right font-mono font-bold text-emeraldlab-700">${calcFaktor('Bentos', sc).toFixed(2)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        body.innerHTML = `
+          <table class="w-full text-xs">
+            <thead class="bg-ocean-50 text-ocean-900">
+              <tr>
+                <th class="px-3 py-2 text-left">Subkode</th>
+                <th class="px-2 py-2 text-center">Metode</th>
+                <th class="px-2 py-2 text-right">L (mm)</th>
+                <th class="px-2 py-2 text-right">D (mm)</th>
+                <th class="px-2 py-2 text-right">W (mm)</th>
+                <th class="px-2 py-2 text-right">S (Strip)</th>
+                <th class="px-2 py-2 text-right">Vd</th>
+                <th class="px-2 py-2 text-right">Vt (mL)</th>
+                <th class="px-2 py-2 text-right">fp</th>
+                <th class="px-3 py-2 text-right">Faktor</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.subcodes.map(sc => {
+                const p = getParams(jenis, sc);
+                return `<tr>
+                  <td class="px-3 py-1.5 font-mono font-bold text-ocean-900">${escapeHtml(sc)}</td>
+                  <td class="px-2 py-1 text-center">
+                    <select data-p-sc="${escapeHtml(sc)}" data-p-key="metode" class="p-inp border border-slate-300 rounded px-1.5 py-1 text-[11px] bg-white">
+                      <option value="Strip SRC" ${p.metode === 'Strip SRC' ? 'selected' : ''}>Strip SRC</option>
+                      <option value="Sensus SRC" ${p.metode === 'Sensus SRC' ? 'selected' : ''}>Sensus SRC</option>
+                    </select>
+                  </td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="0.1" data-p-sc="${escapeHtml(sc)}" data-p-key="L" value="${p.L}" class="p-inp w-14 text-right border border-slate-300 rounded px-1.5 py-1" /></td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="0.1" data-p-sc="${escapeHtml(sc)}" data-p-key="D" value="${p.D}" class="p-inp w-14 text-right border border-slate-300 rounded px-1.5 py-1" /></td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="0.1" data-p-sc="${escapeHtml(sc)}" data-p-key="W" value="${p.W}" class="p-inp w-14 text-right border border-slate-300 rounded px-1.5 py-1" /></td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="1" data-p-sc="${escapeHtml(sc)}" data-p-key="S" value="${p.S}" class="p-inp w-14 text-right border border-slate-300 rounded px-1.5 py-1" /></td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="0.001" data-p-sc="${escapeHtml(sc)}" data-p-key="Vd" value="${p.Vd}" class="p-inp w-16 text-right border border-slate-300 rounded px-1.5 py-1" /></td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="1" data-p-sc="${escapeHtml(sc)}" data-p-key="Vt" value="${p.Vt}" class="p-inp w-16 text-right border border-slate-300 rounded px-1.5 py-1" /></td>
+                  <td class="px-2 py-1 text-right"><input type="number" step="0.1" data-p-sc="${escapeHtml(sc)}" data-p-key="fp" value="${p.fp}" class="p-inp w-14 text-right border border-slate-300 rounded px-1.5 py-1" /></td>
+                  <td class="px-3 py-1.5 text-right font-mono font-bold text-ocean-800">${calcFaktor(jenis, sc).toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      body.querySelectorAll('.p-inp').forEach(el => {
+        el.addEventListener('change', () => {
+          const sc = el.dataset.pSc;
+          const key = el.dataset.pKey;
+          const p = getParams(jenis, sc);
+          p[key] = key === 'metode' ? el.value : (parseFloat(el.value) || 0);
+          saveState();
+          renderParamsDrawer();
+          renderMatrix();
+          renderRekap();
+        });
+      });
+    }
+
+    function pushRecentGenus(jenis, kelas, genus) {
+      state.recentGenera = state.recentGenera.filter(r => !(r.jenis === jenis && r.genus.toLowerCase() === genus.toLowerCase()));
+      state.recentGenera.unshift({ jenis, kelas, genus });
+      if (state.recentGenera.length > 20) state.recentGenera.length = 20;
+    }
+
+    function addRowToMatrix(jenis, kelas, genus) {
+      if (!state.activeRows[jenis]) state.activeRows[jenis] = [];
+      const exists = state.activeRows[jenis].some(r => r.kelas === kelas && r.genus.toLowerCase() === genus.toLowerCase());
+      if (!exists) {
+        state.activeRows[jenis].push({ kelas, genus });
+        pushRecentGenus(jenis, kelas, genus);
+        saveState();
+        renderAll();
+        showToast(`${genus} ditambahkan ke tabel ${jenis}.`);
+      } else {
+        showToast(`${genus} sudah ada di tabel.`, 'info');
+      }
+    }
+
+    function updateAutoSaveIndicator(label) {
+      const el = document.getElementById('autoSaveText');
+      if (!el) return;
+      if (label) {
+        el.textContent = label;
+        return;
+      }
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      el.textContent = `Tersimpan otomatis • ${timeStr}`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateAutoSaveIndicator();
+      } catch (e) {
+        console.error('Gagal menyimpan ke localStorage:', e);
+        updateAutoSaveIndicator('Gagal menyimpan otomatis');
+      }
+    }
+
+    function loadState() {
+      try {
+        // Coba muat dari key v2 terlebih dahulu, fallback ke v1 jika ada
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('input_kalkulator_plankton_goran_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          // Pastikan struktur nested tetap lengkap
+          if (!state.activeRows) state.activeRows = { Fitoplankton: [], Zooplankton: [], Bentos: [] };
+          if (!state.counts) state.counts = {};
+          if (!state.params) state.params = {};
+          if (!state.recentGenera) state.recentGenera = [];
+          if (!Array.isArray(state.subcodes) || state.subcodes.length === 0) state.subcodes = [...DEFAULT_SUBCODES];
+          updateAutoSaveIndicator('Data dipulihkan dari browser');
+        }
+      } catch (e) {
+        console.error('Gagal membaca data tersimpan:', e);
+      }
+    }
+
+    function syncControlStates() {
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        const act = b.dataset.cat === state.kategori;
+        b.className = act
+          ? `cat-btn px-3 py-1.5 rounded-md text-xs font-bold transition text-white shadow-sm ${state.kategori === 'Bentos' ? 'bg-emeraldlab-600' : 'bg-ocean-800'}`
+          : 'cat-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white';
+      });
+      const modeC = document.getElementById('modeCacahanBtn');
+      const modeK = document.getElementById('modeKelimpahanBtn');
+      if (modeC && modeK) {
+        if (state.displayMode === 'kelimpahan') {
+          modeK.className = 'px-3 py-1.5 rounded-md text-xs font-bold transition bg-ocean-800 text-white shadow-sm';
+          modeC.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white';
+        } else {
+          modeC.className = 'px-3 py-1.5 rounded-md text-xs font-bold transition bg-emeraldlab-600 text-white shadow-sm';
+          modeK.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white';
+        }
+      }
+    }
+
+    function renderRecentChips() {
+      const box = document.getElementById('recentGenusChips');
+      const list = state.recentGenera.filter(r => r.jenis === state.kategori).slice(0, 12);
+      if (list.length === 0) {
+        box.innerHTML = `<span class="text-[11px] text-slate-400 italic">Genus yang baru Anda input akan muncul di sini.</span>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <button type="button" data-g="${escapeHtml(r.genus)}" data-k="${escapeHtml(r.kelas)}"
+          class="recent-chip px-2.5 py-1 rounded-full bg-emeraldlab-50 border border-emeraldlab-200 text-emeraldlab-700 hover:bg-emeraldlab-100 text-[11px] font-semibold transition">
+          ${formatScientificHtml(r.genus)}
+        </button>
+      `).join('');
+      box.querySelectorAll('.recent-chip').forEach(btn => {
+        btn.addEventListener('click', () => addRowToMatrix(state.kategori, btn.dataset.k, btn.dataset.g));
+      });
+    }
+
+    // ========================================================
+    // 6. REKAP & DATABASE RENDERING
+    // ========================================================
+    function renderRekap() {
+      const fC = document.getElementById('filterCatRekap').value;
+      const cats = fC === 'ALL' ? ['Fitoplankton', 'Zooplankton', 'Bentos'] : [fC];
+      let totalInd = 0, totalTaxa = 0, hList = [];
+      const rowsHtml = [];
+
+      cats.forEach(jenis => {
+        const rows = state.activeRows[jenis] || [];
+        state.subcodes.forEach(sc => {
+          const f = calcFaktor(jenis, sc);
+          const abunds = rows.map(r => {
+            const n = Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0);
+            totalInd += n;
+            return n > 0 ? roundHalfUp(n * f) : 0;
+          });
+          const idx = calcIndices(abunds);
+          if (idx.S > 0) {
+            hList.push(idx.H);
+            rowsHtml.push(`<tr class="hover:bg-ocean-50/40">
+              <td class="px-3 py-2 font-mono font-bold text-ocean-900">${escapeHtml(sc)}</td>
+              <td class="px-3 py-2">${escapeHtml(jenis)}</td>
+              <td class="px-3 py-2 text-right font-mono">${f.toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
+              <td class="px-3 py-2 text-right font-semibold">${idx.S}</td>
+              <td class="px-3 py-2 text-right font-bold text-emeraldlab-700">${fmtDot(idx.N)} ${getSatuan(jenis)}</td>
+              <td class="px-3 py-2 text-right font-mono">${idx.H.toFixed(4)}</td>
+              <td class="px-3 py-2 text-right font-mono">${idx.E.toFixed(4)}</td>
+              <td class="px-3 py-2 text-right font-mono">${idx.C.toFixed(4)}</td>
+              <td class="px-3 py-2 text-right font-mono">${idx.d.toFixed(4)}</td>
+            </tr>`);
+          }
+        });
+        totalTaxa += rows.length;
+      });
+
+      document.getElementById('kpiStations').textContent = state.subcodes.length;
+      document.getElementById('kpiTaxa').textContent = totalTaxa;
+      document.getElementById('kpiIndividuals').textContent = fmtDot(totalInd);
+      document.getElementById('kpiAvgH').textContent = (hList.length ? hList.reduce((a, b) => a + b, 0) / hList.length : 0).toFixed(4);
+      document.getElementById('rekapTableBody').innerHTML = rowsHtml.join('') || `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Belum ada data cacahan.</td></tr>`;
+    }
+
+    function renderDatabaseTable() {
+      document.getElementById('dbCountFito').textContent = state.genusDb.filter(g => g.Jenis === 'Fitoplankton').length;
+      document.getElementById('dbCountZoo').textContent = state.genusDb.filter(g => g.Jenis === 'Zooplankton').length;
+      document.getElementById('dbCountBentos').textContent = state.genusDb.filter(g => g.Jenis === 'Bentos').length;
+      const q = document.getElementById('dbSearchInput').value.trim().toLowerCase();
+      const filtered = q ? state.genusDb.filter(g => g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q) || g.Jenis.toLowerCase().includes(q)) : state.genusDb;
+      document.getElementById('dbTableBody').innerHTML = filtered.slice(0, 200).map(g => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-1.5 text-slate-600">${escapeHtml(g.Jenis)}</td>
+          <td class="px-3 py-1.5 text-slate-500 text-[11px]">${escapeHtml(g.Kelas)}</td>
+          <td class="px-3 py-1.5 font-medium">${formatScientificHtml(g.Genus)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderMatrix();
+      renderParamsDrawer();
+      renderRecentChips();
+      renderRekap();
+      renderDatabaseTable();
+    }
+
+    // ========================================================
+    // 7. EXCEL EXPORT (SheetJS)
+    // ========================================================
+    function buildHitAOA(jenis) {
+      const subcodes = state.subcodes;
+      const rows = state.activeRows[jenis] || [];
+      const aoa = jenis === 'Bentos'
+        ? [
+            ['Kelimpahan Bentos (ind/m2)', '', 'N = n / (A x u)'],
+            ['A (m2)', '', '=', ...subcodes.map(sc => getParams('Bentos', sc).A)],
+            ['u (ulangan)', '', '=', ...subcodes.map(sc => getParams('Bentos', sc).u)],
+            [],
+            ['ORGANISME', ...subcodes],
+          ]
+        : [
+            ['No/mL', '', '= (C x 1000 mm3)/(L x D x W x S)'],
+            ['L (mm)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).L)],
+            ['D (mm)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).D)],
+            ['W (mm)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).W)],
+            ['S (Strip)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).S)],
+            ['Vd', '', '=', ...subcodes.map(sc => getParams(jenis, sc).Vd)],
+            ['Vt', '', '=', ...subcodes.map(sc => getParams(jenis, sc).Vt)],
+            ['fp', '', '=', ...subcodes.map(sc => getParams(jenis, sc).fp)],
+            [],
+            ['ORGANISME', ...subcodes],
+          ];
+      const classMap = {};
+      rows.forEach(r => { if (!classMap[r.kelas]) classMap[r.kelas] = []; classMap[r.kelas].push(r.genus); });
+      Object.keys(classMap).sort().forEach(kelas => {
+        aoa.push([kelas]);
+        classMap[kelas].sort().forEach(genus => {
+          aoa.push([genus, ...subcodes.map(sc => Number(state.counts[countKey(jenis, kelas, genus, sc)] || 0))]);
+        });
+      });
+      return aoa;
+    }
+
+    function buildNiAOA(jenis, includeCalc) {
+      const subcodes = state.subcodes;
+      const rows = state.activeRows[jenis] || [];
+      const satuan = getSatuan(jenis);
+      const header = ['ORGANISME', ...subcodes];
+      if (includeCalc) header.push('', ...subcodes.map(s => `pilnpi ${s}`), '', ...subcodes.map(s => `pi2 ${s}`));
+      const aoa = [
+        ['HASIL ANALISIS LABORATORIUM'],
+        ['Kode', `: ${state.kodeSampel}`],
+        [],
+        [`Kelimpahan ${jenis} (${satuan})`],
+        header,
+      ];
+      const totals = subcodes.map(sc => {
+        const f = calcFaktor(jenis, sc);
+        return rows.reduce((sum, r) => sum + roundHalfUp(Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0) * f), 0);
+      });
+      const classMap = {};
+      rows.forEach(r => { if (!classMap[r.kelas]) classMap[r.kelas] = []; classMap[r.kelas].push(r.genus); });
+      Object.keys(classMap).sort().forEach(kelas => {
+        aoa.push([kelas]);
+        classMap[kelas].sort().forEach(genus => {
+          const vals = [], piln = [], pi2 = [];
+          subcodes.forEach((sc, i) => {
+            const f = calcFaktor(jenis, sc);
+            const v = roundHalfUp(Number(state.counts[countKey(jenis, kelas, genus, sc)] || 0) * f);
+            vals.push(v);
+            if (includeCalc) {
+              const p = (totals[i] > 0 && v > 0) ? v / totals[i] : 0;
+              piln.push(p > 0 ? Number((-p * Math.log(p)).toFixed(6)) : 0);
+              pi2.push(p > 0 ? Number((p * p).toFixed(6)) : 0);
+            }
+          });
+          const row = [genus, ...vals];
+          if (includeCalc) row.push('', ...piln, '', ...pi2);
+          aoa.push(row);
+        });
+      });
+      const idxs = subcodes.map(sc => {
+        const f = calcFaktor(jenis, sc);
+        return calcIndices(rows.map(r => roundHalfUp(Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0) * f)));
+      });
+      aoa.push([]);
+      aoa.push(['Jumlah Taksa', ...idxs.map(x => x.S)]);
+      aoa.push([`Kelimpahan (${satuan})`, ...idxs.map(x => x.N)]);
+      aoa.push(["Indeks Keragaman (H')", ...idxs.map(x => Number(x.H.toFixed(6)))]);
+      aoa.push(['Indeks Keseragaman (E)', ...idxs.map(x => Number(x.E.toFixed(6)))]);
+      aoa.push(['Indeks Dominansi (C)', ...idxs.map(x => Number(x.C.toFixed(6)))]);
+      return aoa;
+    }
+
+    // ========================================================
+    // 8. INIT & EVENT LISTENERS
+    // ========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      syncControlStates();
+      renderAll();
+
+      // Main Tabs
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.main-tab-btn').forEach(b => {
+            const act = b === btn;
+            b.classList.toggle('border-emeraldlab-600', act);
+            b.classList.toggle('text-ocean-900', act);
+            b.classList.toggle('font-bold', act);
+            b.classList.toggle('border-transparent', !act);
+            b.classList.toggle('text-slate-500', !act);
+          });
+          document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
+          document.getElementById(btn.dataset.mainTab).classList.remove('hidden');
+        });
+      });
+
+      // Category Toggle
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.kategori = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            const act = b === btn;
+            b.className = act
+              ? `cat-btn px-3 py-1.5 rounded-md text-xs font-bold transition text-white shadow-sm ${state.kategori === 'Bentos' ? 'bg-emeraldlab-600' : 'bg-ocean-800'}`
+              : 'cat-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white';
+          });
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Kode Sampel
+      document.getElementById('inputKodeSampel').addEventListener('input', (e) => {
+        state.kodeSampel = e.target.value;
+        saveState();
+        renderMatrix();
+      });
+
+      // Display Mode Toggle
+      document.getElementById('modeCacahanBtn').addEventListener('click', () => {
+        state.displayMode = 'cacahan';
+        syncControlStates();
+        saveState();
+        renderMatrix();
+      });
+      document.getElementById('modeKelimpahanBtn').addEventListener('click', () => {
+        state.displayMode = 'kelimpahan';
+        syncControlStates();
+        saveState();
+        renderMatrix();
+      });
+
+      // Parameter Drawer
+      document.getElementById('toggleParamsBtn').addEventListener('click', () => document.getElementById('paramsDrawer').classList.toggle('hidden'));
+      document.getElementById('closeParamsBtn').addEventListener('click', () => document.getElementById('paramsDrawer').classList.add('hidden'));
+
+      // Add Subcode Modal
+      document.getElementById('openAddSubcodeBtn').addEventListener('click', () => {
+        document.getElementById('addSubcodeModal').classList.remove('hidden');
+        document.getElementById('newSubcodeInput').focus();
+      });
+      document.getElementById('cancelAddSubcodeBtn').addEventListener('click', () => document.getElementById('addSubcodeModal').classList.add('hidden'));
+      document.getElementById('confirmAddSubcodeBtn').addEventListener('click', () => {
+        const sc = document.getElementById('newSubcodeInput').value.trim();
+        if (!sc) return;
+        if (!state.subcodes.includes(sc)) {
+          state.subcodes.push(sc);
+          saveState();
+          renderAll();
+          showToast(`Subkode ${sc} ditambahkan!`);
+        }
+        document.getElementById('newSubcodeInput').value = '';
+        document.getElementById('addSubcodeModal').classList.add('hidden');
+      });
+
+      // Quick Add Genus Autocomplete
+      const qInp = document.getElementById('quickGenusSearch');
+      const qDD = document.getElementById('quickAutocomplete');
+      let selectedQuick = null;
+      qInp.addEventListener('input', () => {
+        selectedQuick = null;
+        const q = qInp.value.trim().toLowerCase();
+        const matches = state.genusDb.filter(g => g.Jenis === state.kategori && (!q || g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q))).slice(0, 30);
+        if (matches.length === 0) {
+          qDD.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">Tidak ditemukan di database. Tambahkan di tab <b>Database Genus &amp; WoRMS</b>.</div>`;
+        } else {
+          qDD.innerHTML = matches.map(m => `
+            <div data-g="${escapeHtml(m.Genus)}" data-k="${escapeHtml(m.Kelas)}" class="autocomplete-item cursor-pointer px-3 py-2 flex items-center justify-between text-xs">
+              <span class="font-medium">${formatScientificHtml(m.Genus)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${escapeHtml(m.Kelas)}</span>
+            </div>
+          `).join('');
+          qDD.querySelectorAll('.autocomplete-item').forEach(el => {
+            el.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              selectedQuick = { kelas: el.dataset.k, genus: el.dataset.g };
+              qInp.value = el.dataset.g;
+              qDD.classList.add('hidden');
+            });
+          });
+        }
+        qDD.classList.remove('hidden');
+      });
+      qInp.addEventListener('blur', () => setTimeout(() => qDD.classList.add('hidden'), 150));
+      document.getElementById('quickAddGenusBtn').addEventListener('click', () => {
+        if (!selectedQuick && qInp.value.trim()) {
+          const ex = state.genusDb.find(g => g.Jenis === state.kategori && g.Genus.toLowerCase() === qInp.value.trim().toLowerCase());
+          if (ex) selectedQuick = { kelas: ex.Kelas, genus: ex.Genus };
+        }
+        if (!selectedQuick) { showToast('Pilih genus dari daftar terlebih dahulu.', 'error'); return; }
+        addRowToMatrix(state.kategori, selectedQuick.kelas, selectedQuick.genus);
+        qInp.value = '';
+        selectedQuick = null;
+      });
+
+      // Filters
+      document.getElementById('filterCatRekap').addEventListener('change', renderRekap);
+      document.getElementById('dbSearchInput').addEventListener('input', renderDatabaseTable);
+
+      // Exports
+      // CSV Import (Reusable handler untuk header & tab Database)
+      function handleCsvImportFile(file, inputEl) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = ev.target.result;
+          const added = mergeCsvTextIntoDb(text);
+          showToast(`${added} genus baru dari "${file.name}" berhasil dimasukkan!`);
+        };
+        reader.readAsText(file);
+        if (inputEl) inputEl.value = '';
+      }
+
+      function mergeCsvTextIntoDb(text) {
+        const lines = String(text || '').split(/\r?\n/).filter(l => l.trim());
+        const set = new Set(state.genusDb.map(g => `${g.Jenis}||${g.Genus.toLowerCase()}`));
+        let added = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 3 || !cols[2]) continue;
+          const j = normalizeJenis(cols[0]);
+          const k = `${j}||${cols[2].toLowerCase()}`;
+          if (!set.has(k)) {
+            set.add(k);
+            state.genusDb.push({
+              Jenis: j,
+              Kelas: (cols[1] || 'TIDAK DIKETAHUI').toUpperCase(),
+              Genus: cols[2]
+            });
+            added++;
+          }
+        }
+        if (added > 0) {
+          state.genusDb.sort((a, b) => a.Jenis.localeCompare(b.Jenis) || a.Kelas.localeCompare(b.Kelas) || a.Genus.localeCompare(b.Genus));
+          saveState();
+          renderAll();
+        }
+        return added;
+      }
+
+      // Auto-load jika database_genus_4.csv atau database_genus.csv ada di folder yang sama
+      async function tryAutoLoadLocalCsv() {
+        for (const fname of ['database_genus_4.csv', 'database_genus.csv']) {
+          try {
+            const res = await fetch(`./${fname}`);
+            if (res.ok) {
+              const txt = await res.text();
+              const added = mergeCsvTextIntoDb(txt);
+              if (added > 0) showToast(`Auto-load: ${added} genus dari ${fname} dimuat.`);
+              break;
+            }
+          } catch (e) { /* berjalan via file:// atau file tidak tersedia */ }
+        }
+      }
+      tryAutoLoadLocalCsv();
+
+      document.getElementById('csvUploadInput').addEventListener('change', (e) => {
+        handleCsvImportFile(e.target.files[0], e.target);
+      });
+      document.getElementById('headerCsvUploadInput').addEventListener('change', (e) => {
+        handleCsvImportFile(e.target.files[0], e.target);
+      });
+
+      // WoRMS API
+      document.getElementById('wormsSearchBtn').addEventListener('click', async () => {
+        const q = document.getElementById('wormsQueryInput').value.trim();
+        const box = document.getElementById('wormsResultBox');
+        if (!q) return;
+        box.className = 'rounded-lg p-3 text-xs border bg-slate-50 border-slate-200';
+        box.textContent = 'Mencari di WoRMS...';
+        box.classList.remove('hidden');
+        try {
+          const res = await fetch(`https://www.marinespecies.org/rest/AphiaRecordsByName/${encodeURIComponent(q)}?like=true&marine_only=false`);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            const best = data.find(r => r.status === 'accepted' && r.rank === 'Genus') || data[0];
+            box.className = 'rounded-lg p-3 text-xs border bg-emeraldlab-50 border-emeraldlab-200 text-emeraldlab-800';
+            box.innerHTML = `<b>${formatScientificHtml(best.scientificname)}</b> · Kelas: ${escapeHtml(best.class || '-')}`;
+            document.getElementById('manualKelas').value = (best.class || '').toUpperCase();
+            document.getElementById('manualGenus').value = `${best.scientificname} sp.`;
+          } else {
+            box.className = 'rounded-lg p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800';
+            box.textContent = 'Tidak ditemukan di WoRMS.';
+          }
+        } catch (err) {
+          box.className = 'rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800';
+          box.textContent = 'Gagal terhubung ke WoRMS.';
+        }
+      });
+
+      // Manual Genus Form
+      document.getElementById('manualGenusForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const jenis = document.getElementById('manualJenis').value;
+        const kelas = document.getElementById('manualKelas').value.trim().toUpperCase();
+        const genus = document.getElementById('manualGenus').value.trim();
+        if (!genus) return;
+        if (!state.genusDb.some(g => g.Jenis === jenis && g.Genus.toLowerCase() === genus.toLowerCase())) {
+          state.genusDb.push({ Jenis: jenis, Kelas: kelas || 'TIDAK DIKETAHUI', Genus: genus });
+          saveState();
+          renderDatabaseTable();
+          showToast(`Genus "${genus}" disimpan ke database.`);
+        }
+        addRowToMatrix(jenis, kelas || 'TIDAK DIKETAHUI', genus);
+        document.getElementById('manualGenus').value = '';
+      });
+
+      // Backup / Restore JSON
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `backup_kalkulator_goran_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      });
+      document.getElementById('jsonRestoreInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            state = { ...state, ...p };
+            saveState(); renderAll();
+            showToast('Backup JSON berhasil dipulihkan!');
+          } catch (err) { showToast('File JSON tidak valid.', 'error'); }
+        };
+        reader.readAsText(file);
+      });
+
+      // Clear Modal
+      document.getElementById('clearAllBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
+      document.getElementById('cancelClearBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
+      document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        state.counts = {};
+        saveState();
+        renderAll();
+        document.getElementById('confirmModal').classList.add('hidden');
+        showToast('Semua angka cacahan dikosongkan.', 'info');
+      });
+    });
+  </script>
+</body>
+</html>
