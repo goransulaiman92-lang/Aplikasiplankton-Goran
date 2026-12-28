@@ -60,7 +60,13 @@
     .excel-matrix {
       border-collapse: separate;
       border-spacing: 0;
-      width: 100%;
+      width: auto;
+      min-width: 100%;
+    }
+    .excel-matrix th.sticky-col,
+    .excel-matrix td.sticky-col {
+      width: 1%;
+      white-space: nowrap;
     }
     .excel-matrix th,
     .excel-matrix td {
@@ -85,12 +91,16 @@
       top: 0;
       z-index: 25;
       background-color: #0B4F6C;
+      height: 36px;
+      box-sizing: border-box;
     }
     .excel-matrix thead tr:nth-child(2) th {
       position: sticky;
-      top: 34px;
+      top: 36px;
       z-index: 24;
       background-color: #0E7490;
+      height: 36px;
+      box-sizing: border-box;
     }
     .excel-matrix thead th.sticky-col {
       position: sticky;
@@ -954,7 +964,7 @@
       const thead = document.getElementById('matrixThead');
       thead.innerHTML = `
         <tr class="bg-ocean-800 text-white">
-          <th rowspan="2" class="sticky-col bg-ocean-800 px-4 py-2.5 text-center font-display text-xs font-bold min-w-[230px]">
+          <th rowspan="2" class="sticky-col bg-ocean-800 px-3 py-2.5 text-center font-display text-xs font-bold whitespace-nowrap">
             ORGANISME
           </th>
           <th colspan="${subcodes.length}" class="px-3 py-1.5 text-center font-display text-xs font-bold tracking-wide">
@@ -999,12 +1009,12 @@
         classMap[kelas].sort().forEach(genus => {
           bodyHtml += `<tr class="genus-row transition-colors duration-75">`;
           bodyHtml += `
-            <td class="sticky-col bg-white px-3 py-1 font-medium text-slate-900 whitespace-nowrap transition-colors duration-75">
-              <div class="flex items-center justify-between gap-2">
+            <td class="sticky-col bg-white px-2.5 py-1 font-medium text-slate-900 whitespace-nowrap transition-colors duration-75">
+              <div class="inline-flex items-center gap-1.5">
                 <span>${formatScientificHtml(genus)}</span>
                 <button type="button" data-del-row-kelas="${escapeHtml(kelas)}" data-del-row-genus="${escapeHtml(genus)}"
                   title="Hapus genus ${escapeHtml(genus)} dari tabel"
-                  class="del-row-btn px-1.5 py-0.5 rounded text-rose-400 hover:text-rose-700 hover:bg-rose-50 text-[11px] font-bold transition">✕</button>
+                  class="del-row-btn px-1 py-0.5 rounded text-rose-400 hover:text-rose-700 hover:bg-rose-50 text-[11px] font-bold transition">✕</button>
               </div>
             </td>
           `;
