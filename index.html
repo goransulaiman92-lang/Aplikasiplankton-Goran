@@ -58,17 +58,46 @@
     }
     /* Excel-style Matrix Grid */
     .excel-matrix {
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       width: 100%;
     }
     .excel-matrix th,
     .excel-matrix td {
-      border: 1px solid #CBD5E1;
+      border-right: 1px solid #CBD5E1;
+      border-bottom: 1px solid #CBD5E1;
+    }
+    .excel-matrix th:first-child,
+    .excel-matrix td:first-child {
+      border-left: 1px solid #CBD5E1;
+    }
+    .excel-matrix thead tr:first-child th {
+      border-top: 1px solid #CBD5E1;
     }
     .excel-matrix .sticky-col {
       position: sticky;
       left: 0;
       z-index: 10;
+    }
+    /* Sticky header tabel agar ORGANISME, Kode Lab, dan nomor substasiun terkunci saat scroll */
+    .excel-matrix thead tr:nth-child(1) th {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background-color: #0B4F6C;
+    }
+    .excel-matrix thead tr:nth-child(2) th {
+      position: sticky;
+      top: 34px;
+      z-index: 24;
+      background-color: #0E7490;
+    }
+    .excel-matrix thead th.sticky-col {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 35;
+      background-color: #0B4F6C;
     }
     .excel-cell-input {
       width: 100%;
@@ -181,35 +210,53 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-50 border border-ocean-100 text-ocean-800 text-xs font-semibold">
             Subkode: <span id="headerSubcodeCount">0</span>
           </span>
-          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition shadow-sm" title="Pilih file database_genus_4.csv">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition shadow-sm">
             📂 Import CSV Genus
             <input type="file" id="headerCsvUploadInput" accept=".csv" class="hidden" />
           </label>
-          <button id="backupJsonBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-ocean-700 text-ocean-800 text-xs font-semibold transition">
+          <button type="button" id="backupJsonBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
             Backup JSON
           </button>
-          <label class="cursor-pointer px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emeraldlab-600 text-emeraldlab-700 text-xs font-semibold transition">
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
             Restore
             <input type="file" id="jsonRestoreInput" accept=".json" class="hidden" />
           </label>
         </div>
       </div>
 
-      <!-- Horizontal Navigation Tabs -->
-      <nav class="flex items-center gap-1 overflow-x-auto -mb-px" aria-label="Menu Utama">
-        <button type="button" data-main-tab="viewMatrix" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emeraldlab-600 text-ocean-900 whitespace-nowrap transition flex items-center gap-1.5">
-          <span>📋</span> Input Matriks (Excel-Style)
-        </button>
-        <button type="button" data-main-tab="viewRekap" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
-          <span>📊</span> Rekap &amp; Indeks Ekologi
-        </button>
-        <button type="button" data-main-tab="viewDatabase" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
-          <span>🗄️</span> Database &amp; Referensi Taksonomi
-        </button>
-        <button type="button" data-main-tab="viewExport" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
-          <span>📥</span> Export Excel
-        </button>
-      </nav>
+      <!-- Horizontal Navigation Tabs + Sticky Quick Add Genus -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 -mb-px pb-2 lg:pb-0">
+        <nav class="flex items-center gap-1 overflow-x-auto" aria-label="Menu Utama">
+          <button type="button" data-main-tab="viewMatrix" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emeraldlab-600 text-ocean-900 whitespace-nowrap transition flex items-center gap-1.5">
+            <span>📋</span> Input Matriks (Excel-Style)
+          </button>
+          <button type="button" data-main-tab="viewRekap" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
+            <span>📊</span> Rekap &amp; Indeks Ekologi
+          </button>
+          <button type="button" data-main-tab="viewDatabase" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
+            <span>🗄️</span> Database &amp; Referensi Taksonomi
+          </button>
+          <button type="button" data-main-tab="viewExport" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
+            <span>📥</span> Export Excel
+          </button>
+        </nav>
+
+        <!-- Sticky Quick Add Genus Bar (selalu terlihat saat scroll) -->
+        <div id="stickyAddGenusBar" class="flex items-center gap-2 lg:pb-1.5 w-full lg:w-auto lg:min-w-[380px]">
+          <div class="relative flex-1">
+            <input id="quickGenusSearch" type="text" autocomplete="off"
+              placeholder="+ Tambah Genus (mis: Chaetoceros...)"
+              class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-emeraldlab-300 bg-emeraldlab-50/40 text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40 focus:border-emeraldlab-500" />
+            <svg class="w-3.5 h-3.5 text-emeraldlab-600 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35"/>
+            </svg>
+            <div id="quickAutocomplete" class="hidden autocomplete-list absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100"></div>
+          </div>
+          <button type="button" id="quickAddGenusBtn" class="px-3 py-1.5 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition shrink-0 shadow-sm">
+            + Tambah
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -301,17 +348,17 @@
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold text-ocean-800 mr-1">⚡ Genus Sebelumnya:</span>
-          <div id="recentGenusChips" class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] text-slate-400 italic">Klik cepat untuk menambahkan genus yang sering dipakai.</span>
-          </div>
+      <!-- Recent Genus Chips -->
+      <div class="lab-card px-3.5 py-2.5 flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-ocean-800 mr-1">⚡ Genus Sebelumnya:</span>
+        <div id="recentGenusChips" class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] text-slate-400 italic">Klik cepat untuk menambahkan genus yang sering dipakai.</span>
         </div>
       </div>
 
       <!-- EXCEL-STYLE MATRIX TABLE -->
       <div class="lab-card overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-210px)]">
           <table class="excel-matrix text-xs">
             <thead id="matrixThead"></thead>
             <tbody id="matrixTbody"></tbody>
@@ -1517,6 +1564,8 @@
           });
           document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
           document.getElementById(btn.dataset.mainTab).classList.remove('hidden');
+          const stickyBar = document.getElementById('stickyAddGenusBar');
+          if (stickyBar) stickyBar.classList.toggle('hidden', btn.dataset.mainTab !== 'viewMatrix');
         });
       });
 
