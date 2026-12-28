@@ -1,3 +1,12 @@
+{
+"name": "Input kalkulator plankton-Goran",
+"short_name": "Plankton Goran",
+"description": "Aplikasi kalkulator laboratorium analisis kelimpahan dan indeks ekologi Plankton & Bentos.",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#F4F9F9",
+"theme_color": "#0B4F6C",
+"orientation": "any",
 "icons": [
 {
 "src": "./icon-192.png",
