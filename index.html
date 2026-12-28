@@ -81,8 +81,32 @@
       transition: background-color 0.12s ease;
     }
     .excel-cell-input:focus {
-      background-color: #ECFDF5;
-      box-shadow: inset 0 0 0 2px #059669;
+      background-color: #A7F3D0;
+      box-shadow: inset 0 0 0 2px #047857;
+      font-weight: 700;
+      color: #064E3B;
+    }
+    /* Sorot seluruh baris (termasuk nama genus) saat kursor diarahkan (hover) atau sedang aktif (focus-within) */
+    #matrixTbody tr.genus-row:hover td,
+    #matrixTbody tr.genus-row:hover td.sticky-col {
+      background-color: #E0F2FE !important;
+    }
+    #matrixTbody tr.genus-row:hover td.sticky-col {
+      color: #0369A1 !important;
+      font-weight: 700;
+    }
+    #matrixTbody tr.genus-row:focus-within td,
+    #matrixTbody tr.genus-row:focus-within td.sticky-col {
+      background-color: #D1FAE5 !important;
+    }
+    #matrixTbody tr.genus-row:focus-within td.sticky-col {
+      color: #064E3B !important;
+      font-weight: 700;
+      box-shadow: inset 4px 0 0 0 #059669;
+    }
+    #matrixTbody tr.genus-row:focus-within td.locked-col-cell,
+    #matrixTbody tr.genus-row:hover td.locked-col-cell {
+      background-color: #E2E8F0 !important;
     }
     .excel-cell-input::-webkit-inner-spin-button,
     .excel-cell-input::-webkit-outer-spin-button {
@@ -926,9 +950,9 @@
           </tr>
         `;
         classMap[kelas].sort().forEach(genus => {
-          bodyHtml += `<tr class="hover:bg-slate-50/70">`;
+          bodyHtml += `<tr class="genus-row transition-colors duration-75">`;
           bodyHtml += `
-            <td class="sticky-col bg-white px-3 py-1 font-medium text-slate-900 whitespace-nowrap">
+            <td class="sticky-col bg-white px-3 py-1 font-medium text-slate-900 whitespace-nowrap transition-colors duration-75">
               <div class="flex items-center justify-between gap-2">
                 <span>${formatScientificHtml(genus)}</span>
                 <button type="button" data-del-row-kelas="${escapeHtml(kelas)}" data-del-row-genus="${escapeHtml(genus)}"
