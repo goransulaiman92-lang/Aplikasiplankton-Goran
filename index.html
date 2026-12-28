@@ -87,6 +87,14 @@
       -webkit-appearance: none;
       margin: 0;
     }
+    .locked-col-cell {
+      background-color: #F1F5F9 !important;
+      color: #475569 !important;
+      cursor: not-allowed !important;
+    }
+    .locked-col-header {
+      background-color: #064E3B !important;
+    }
     .autocomplete-list {
       max-height: 260px;
       overflow-y: auto;
@@ -123,7 +131,7 @@
               Input kalkulator plankton-Goran
             </h1>
             <p class="text-[11px] font-medium text-emeraldlab-700">
-              Laboratorium Analisis Plankton &amp; Bentos
+              Laboratorium Analisis Plankton &amp; Bentos · WoRMS · AlgaeBase · GBIF · CoL · NCBI · Plankton*Net
             </p>
           </div>
         </div>
@@ -162,7 +170,7 @@
           <span>📊</span> Rekap &amp; Indeks Ekologi
         </button>
         <button type="button" data-main-tab="viewDatabase" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
-          <span>🗄️</span> Database Genus &amp; WoRMS
+          <span>🗄️</span> Database &amp; Referensi Taksonomi
         </button>
         <button type="button" data-main-tab="viewExport" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ocean-800 whitespace-nowrap transition flex items-center gap-1.5">
           <span>📥</span> Export Excel
@@ -338,14 +346,53 @@
     </div>
 
     <!-- ===================================================== -->
-    <!-- VIEW 3: DATABASE GENUS & WoRMS                        -->
+    <!-- VIEW 3: DATABASE GENUS & REFERENSI TAKSONOMI RESMI    -->
     <!-- ===================================================== -->
     <div id="viewDatabase" class="main-view hidden space-y-5">
+
+      <!-- Official Taxonomy Reference Hub -->
+      <div class="lab-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-sm font-bold text-ocean-900">Pusat Referensi Taksonomi &amp; Visual Resmi</h2>
+            <p class="text-[11px] text-slate-500">Klik kartu di bawah untuk membuka sumber rujukan resmi sesuai genus yang sedang dicari di kolom verifikasi.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emeraldlab-50 border border-emeraldlab-200 text-emeraldlab-700 text-[11px] font-bold">5 Basis Data Terintegrasi</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <a id="refLinkWoRMS" href="https://www.marinespecies.org/" target="_blank" rel="noopener"
+            class="p-3 rounded-xl border border-ocean-200 bg-ocean-50/60 hover:bg-ocean-100/70 transition flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-extrabold text-ocean-900">WoRMS ↗</span>
+            <span class="text-[11px] text-slate-600 leading-snug">Referensi utama taksonomi plankton laut.</span>
+          </a>
+          <a id="refLinkAlgaeBase" href="https://www.algaebase.org/" target="_blank" rel="noopener"
+            class="p-3 rounded-xl border border-emeraldlab-200 bg-emeraldlab-50/60 hover:bg-emeraldlab-100/70 transition flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-extrabold text-emeraldlab-700">AlgaeBase ↗</span>
+            <span class="text-[11px] text-slate-600 leading-snug">Referensi utama taksonomi fitoplankton.</span>
+          </a>
+          <a id="refLinkGBIF" href="https://www.gbif.org/" target="_blank" rel="noopener"
+            class="p-3 rounded-xl border border-sky-200 bg-sky-50/60 hover:bg-sky-100/70 transition flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-extrabold text-sky-900">GBIF &amp; Catalogue of Life ↗</span>
+            <span class="text-[11px] text-slate-600 leading-snug">Pemeriksaan nama &amp; hierarki klasifikasi.</span>
+          </a>
+          <a id="refLinkNCBI" href="https://www.ncbi.nlm.nih.gov/taxonomy" target="_blank" rel="noopener"
+            class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/70 transition flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-extrabold text-indigo-900">NCBI Taxonomy ↗</span>
+            <span class="text-[11px] text-slate-600 leading-snug">Taksonomi organisme berinformasi molekuler.</span>
+          </a>
+          <a id="refLinkPlanktonNet" href="https://planktonnet.awi.de/" target="_blank" rel="noopener"
+            class="p-3 rounded-xl border border-teal-200 bg-teal-50/60 hover:bg-teal-100/70 transition flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-extrabold text-teal-900">Plankton*Net ↗</span>
+            <span class="text-[11px] text-slate-600 leading-snug">Referensi visual untuk membantu identifikasi.</span>
+          </a>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 lab-card p-5 space-y-5">
           <div>
             <h2 class="font-display text-sm font-bold text-ocean-900">Import database_genus.csv</h2>
-            <p class="text-xs text-slate-500 mt-0.5 mb-3">Unggah file CSV 3 kolom (<code>Jenis, Kelas, Genus</code>) untuk memuat seluruh 2.361 genus secara permanen ke browser.</p>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">Unggah file CSV 3 kolom (<code>Jenis, Kelas, Genus</code>) untuk memuat seluruh genus secara permanen ke browser.</p>
             <label class="cursor-pointer inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white text-xs font-bold transition shadow-sm">
               📂 Import database_genus.csv
               <input type="file" id="csvUploadInput" accept=".csv" class="hidden" />
@@ -354,16 +401,21 @@
 
           <hr class="border-slate-200" />
 
+          <!-- Multi-Source Verification Box -->
           <div class="space-y-2.5">
-            <h3 class="font-display text-sm font-bold text-ocean-900">Pencarian API WoRMS (Online)</h3>
+            <h3 class="font-display text-sm font-bold text-ocean-900">Cek Taksonomi (WoRMS &amp; GBIF API + Tautan Cepat)</h3>
             <div class="flex gap-2">
               <input id="wormsQueryInput" type="text" placeholder="Nama genus tanpa sp. (mis: Noctiluca)"
                 class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40" />
-              <button id="wormsSearchBtn" type="button" class="px-4 py-2 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold transition">
-                Cari
+              <button id="wormsSearchBtn" type="button" class="px-3.5 py-2 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold transition whitespace-nowrap">
+                WoRMS
+              </button>
+              <button id="gbifSearchBtn" type="button" class="px-3.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition whitespace-nowrap">
+                GBIF
               </button>
             </div>
             <div id="wormsResultBox" class="hidden rounded-lg p-3 text-xs border"></div>
+            <div id="quickRefLinksBar" class="hidden flex flex-wrap gap-1.5 pt-1 text-[11px]"></div>
           </div>
 
           <hr class="border-slate-200" />
@@ -376,7 +428,7 @@
                 <option value="Zooplankton">Zooplankton</option>
                 <option value="Bentos">Bentos</option>
               </select>
-              <input id="manualKelas" type="text" required placeholder="KELAS"
+              <input id="manualKelas" type="text" required placeholder="KELAS / FILUM"
                 class="px-3 py-2 rounded-lg border border-slate-300 text-xs uppercase" />
             </div>
             <input id="manualGenus" type="text" required placeholder="Nama genus (mis: Actinocylus sp.)"
@@ -394,7 +446,7 @@
               <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Zoo: <span id="dbCountZoo">0</span></span>
               <span class="px-2.5 py-1 rounded-full bg-emeraldlab-50 text-emeraldlab-700 border border-emeraldlab-100">Bentos: <span id="dbCountBentos">0</span></span>
             </div>
-            <input id="dbSearchInput" type="text" placeholder="Cari genus atau kelas..."
+            <input id="dbSearchInput" type="text" placeholder="Cari genus, kelas, atau filum..."
               class="w-full sm:w-56 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40" />
           </div>
           <div class="overflow-x-auto rounded-lg border border-slate-200 max-h-[460px] overflow-y-auto">
@@ -402,7 +454,7 @@
               <thead class="bg-ocean-50 text-ocean-900 sticky top-0 uppercase text-[11px]">
                 <tr>
                   <th class="px-3 py-2">Jenis</th>
-                  <th class="px-3 py-2">Kelas</th>
+                  <th class="px-3 py-2">Kelas / Filum</th>
                   <th class="px-3 py-2">Genus (Ilmiah)</th>
                 </tr>
               </thead>
@@ -499,12 +551,21 @@
 
   <script>
     // ========================================================
-    // 1. STARTER DATABASE (matching user's screenshot genera)
+    // 1. BUILT-IN VERIFIED DATABASE
+    //    Rujukan: WoRMS, AlgaeBase, GBIF/CoL, NCBI, Plankton*Net
+    //    Fitoplankton: dikelompokkan berdasarkan KELAS
+    //    Zooplankton : dikelompokkan berdasarkan FILUM
+    //    Bentos      : dikelompokkan berdasarkan KELAS
     // ========================================================
     const DEFAULT_GENUS_DB = [
+      // --- FITOPLANKTON (Kelas: BACILLARIOPHYCEAE) ---
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Achnanthes sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Actinocylus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Amphiprora sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Amphora sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Asterionella sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Asteromphalus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Bacillaria sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Bacteriastrum sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Biddulphia sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Campylodiscus sp.' },
@@ -516,29 +577,117 @@
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Coscinodiscus sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cyclotella sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cylindrotheca sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cymbella sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Diploneis sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Ditylum sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Eucampia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Fragilaria sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Gomphonema sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Guinardia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Gyrosigma sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Hemiaulus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Lauderia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Leptocylindrus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Licmophora sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Melosira sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Navicula sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Nitzschia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Odontella sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Pinnularia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Pleurosigma sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Pseudo-nitzschia sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Rhizosolenia sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Skeletonema sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Stephanopyxis sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Surirella sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Synedra sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Thalassionema sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Thalassiosira sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Thalassiothrix sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Triceratium sp.' },
+
+      // --- FITOPLANKTON (Kelas: DINOPHYCEAE) ---
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Alexandrium sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Ceratium sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Dinophysis sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Gonyaulax sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Gymnodinium sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Noctiluca sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Peridinium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Prorocentrum sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Protoperidinium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Pyrocystis sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Pyrodinium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Tripos sp.' },
+
+      // --- FITOPLANKTON (Kelas: CYANOPHYCEAE) ---
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Anabaena sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Lyngbya sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Merismopedia sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Microcystis sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Oscillatoria sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Phormidium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Spirulina sp.' },
       { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Trichodesmium sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Corycaeus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Euterpina sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Nauplius (stadia)' },
-      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Oithona sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CRUSTACEAE', Genus: 'Paracalanus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'PROTOZOA', Genus: 'Tintinnopsis sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'UROCHORDATA', Genus: 'Oikopleura sp.' },
+
+      // --- FITOPLANKTON (Kelas: CHLOROPHYCEAE & EUGLENOPHYCEAE) ---
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Chlorella sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Closterium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Cosmarium sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Pediastrum sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Scenedesmus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Spirogyra sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Staurastrum sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Volvox sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'EUGLENOPHYCEAE', Genus: 'Euglena sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'EUGLENOPHYCEAE', Genus: 'Phacus sp.' },
+      { Jenis: 'Fitoplankton', Kelas: 'EUGLENOPHYCEAE', Genus: 'Trachelomonas sp.' },
+
+      // --- ZOOPLANKTON (Dikelompokkan berdasarkan FILUM) ---
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Acartia sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Calanus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Centropages sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Corycaeus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Cyclops sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Daphnia sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Eucalanus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Euterpina sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Microsetella sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Moina sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Nauplius (stadia)' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Oithona sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Oncaea sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Paracalanus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Pseudodiaptomus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Temora sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Zoea (stadia)' },
+      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Codonellopsis sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Favella sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Tintinnopsis sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Tintinnus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CHAETOGNATHA', Genus: 'Sagitta sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CHORDATA', Genus: 'Fritillaria sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'CHORDATA', Genus: 'Oikopleura sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ROTIFERA', Genus: 'Brachionus sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ROTIFERA', Genus: 'Keratella sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'ROTIFERA', Genus: 'Polyarthra sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'MOLLUSCA', Genus: 'Veliger (larva)' },
+      { Jenis: 'Zooplankton', Kelas: 'ANNELIDA', Genus: 'Trochophore (larva)' },
+      { Jenis: 'Zooplankton', Kelas: 'CNIDARIA', Genus: 'Obelia sp.' },
+      { Jenis: 'Zooplankton', Kelas: 'FORAMINIFERA', Genus: 'Globigerina sp.' },
+
+      // --- BENTOS (Kelas) ---
       { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Anadara sp.' },
+      { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Donax sp.' },
       { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Mytilus sp.' },
-      { Jenis: 'Bentos', Kelas: 'CRUSTACEAE', Genus: 'Penaeus sp.' },
       { Jenis: 'Bentos', Kelas: 'GASTROPODA', Genus: 'Cerithium sp.' },
+      { Jenis: 'Bentos', Kelas: 'GASTROPODA', Genus: 'Terebralia sp.' },
+      { Jenis: 'Bentos', Kelas: 'GASTROPODA', Genus: 'Turritella sp.' },
+      { Jenis: 'Bentos', Kelas: 'MALACOSTRACA', Genus: 'Gammarus sp.' },
+      { Jenis: 'Bentos', Kelas: 'MALACOSTRACA', Genus: 'Penaeus sp.' },
+      { Jenis: 'Bentos', Kelas: 'MALACOSTRACA', Genus: 'Portunus sp.' },
       { Jenis: 'Bentos', Kelas: 'POLYCHAETA', Genus: 'Nereis sp.' },
+      { Jenis: 'Bentos', Kelas: 'POLYCHAETA', Genus: 'Capitella sp.' },
     ];
 
     const DEFAULT_SUBCODES = ['2884', '3763', '3764', '3765', '3766', '3767', '3768'];
@@ -569,21 +718,20 @@
           { kelas: 'BACILLARIOPHYCEAE', genus: 'Ditylum sp.' },
         ],
         Zooplankton: [
-          { kelas: 'CRUSTACEAE', genus: 'Nauplius (stadia)' },
-          { kelas: 'CRUSTACEAE', genus: 'Paracalanus sp.' },
-          { kelas: 'PROTOZOA', genus: 'Tintinnopsis sp.' },
+          { kelas: 'ARTHROPODA', genus: 'Nauplius (stadia)' },
+          { kelas: 'ARTHROPODA', genus: 'Paracalanus sp.' },
+          { kelas: 'CILIOPHORA', genus: 'Tintinnopsis sp.' },
         ],
         Bentos: [
           { kelas: 'BIVALVIA', genus: 'Anadara sp.' },
           { kelas: 'POLYCHAETA', genus: 'Nereis sp.' },
         ],
       },
-      // counts["Fitoplankton||BACILLARIOPHYCEAE||Chaetoceros sp.||2884"] = 12
       counts: {},
-      // params["Fitoplankton||2884"] = { metode, L, D, W, S, Vd, Vt, fp } OR { A, u }
       params: {},
+      lockedSubcodes: {}, // { '2884': true } -> menyimpan status kunci per subkode
       genusDb: [...DEFAULT_GENUS_DB],
-      recentGenera: [], // [{ jenis, kelas, genus }]
+      recentGenera: [],
     };
 
     // ========================================================
@@ -692,18 +840,19 @@
       setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 220); }, 2500);
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-        }
-      } catch (e) { /* ignore */ }
+    function updateQuickRefLinks(taxonName) {
+      const q = encodeURIComponent(String(taxonName || '').replace(/\s+(sp\.|spp\.)$/i, '').trim());
+      if (!q) return;
+      const bar = document.getElementById('quickRefLinksBar');
+      bar.innerHTML = `
+        <a href="https://www.marinespecies.org/aphia.php?p=taxlist&tName=${q}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-ocean-50 border border-ocean-200 text-ocean-800 font-semibold hover:bg-ocean-100">WoRMS ↗</a>
+        <a href="https://www.algaebase.org/search/genus/?name=${q}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emeraldlab-50 border border-emeraldlab-200 text-emeraldlab-700 font-semibold hover:bg-emeraldlab-100">AlgaeBase ↗</a>
+        <a href="https://www.gbif.org/species/search?q=${q}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-sky-50 border border-sky-200 text-sky-800 font-semibold hover:bg-sky-100">GBIF ↗</a>
+        <a href="https://www.catalogueoflife.org/data/search?q=${q}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-blue-50 border border-blue-200 text-blue-800 font-semibold hover:bg-blue-100">CoL ↗</a>
+        <a href="https://www.ncbi.nlm.nih.gov/taxonomy/?term=${q}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 font-semibold hover:bg-indigo-100">NCBI ↗</a>
+        <a href="https://planktonnet.awi.de/index.php?contenttype=image_details&search=${q}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-teal-50 border border-teal-200 text-teal-800 font-semibold hover:bg-teal-100">Plankton*Net ↗</a>
+      `;
+      bar.classList.remove('hidden');
     }
 
     // ========================================================
@@ -721,7 +870,6 @@
       document.getElementById('matrixUnitLabel').textContent = `Satuan: ${satuan} (ROUND_HALF_UP)`;
       document.getElementById('inputKodeSampel').value = state.kodeSampel;
 
-      // THEAD (Row 1: ORGANISME rowspan=2 | Kode Lab colspan=N, Row 2: subcodes)
       const thead = document.getElementById('matrixThead');
       thead.innerHTML = `
         <tr class="bg-ocean-800 text-white">
@@ -733,18 +881,24 @@
           </th>
         </tr>
         <tr class="bg-ocean-700 text-white">
-          ${subcodes.map(sc => `
-            <th class="px-2 py-1.5 text-center font-mono text-xs font-bold min-w-[92px]">
-              <div class="flex items-center justify-center gap-1">
+          ${subcodes.map(sc => {
+            const isLocked = !!state.lockedSubcodes[sc];
+            return `
+            <th class="px-2 py-1.5 text-center font-mono text-xs font-bold min-w-[96px] ${isLocked ? 'locked-col-header' : ''}">
+              <div class="flex items-center justify-center gap-1.5">
                 <span>${escapeHtml(sc)}</span>
-                ${subcodes.length > 1 ? `<button type="button" data-del-sc="${escapeHtml(sc)}" title="Hapus subkode ${escapeHtml(sc)}" class="del-sc-btn text-sky-200 hover:text-rose-200 text-[10px] leading-none">✕</button>` : ''}
+                <button type="button" data-lock-sc="${escapeHtml(sc)}"
+                  title="${isLocked ? 'Buka kunci subkode ' + escapeHtml(sc) : 'Kunci subkode ' + escapeHtml(sc) + ' agar tidak salah edit'}"
+                  class="lock-sc-btn px-1 py-0.5 rounded text-[11px] leading-none transition ${isLocked ? 'bg-emerald-500/30 text-emerald-100 hover:bg-emerald-500/50' : 'text-sky-200 hover:bg-white/20'}">
+                  ${isLocked ? '🔒' : '🔓'}
+                </button>
+                ${(subcodes.length > 1 && !isLocked) ? `<button type="button" data-del-sc="${escapeHtml(sc)}" title="Hapus subkode ${escapeHtml(sc)}" class="del-sc-btn text-sky-200 hover:text-rose-200 text-[10px] leading-none">✕</button>` : ''}
               </div>
-            </th>
-          `).join('')}
+            </th>`;
+          }).join('')}
         </tr>
       `;
 
-      // Group rows by Class
       const classMap = {};
       rows.forEach(r => {
         if (!classMap[r.kelas]) classMap[r.kelas] = [];
@@ -775,19 +929,20 @@
           subcodes.forEach(sc => {
             const k = countKey(jenis, kelas, genus, sc);
             const rawN = Number(state.counts[k] || 0);
+            const isLocked = !!state.lockedSubcodes[sc];
             if (isCacahan) {
               bodyHtml += `
-                <td class="p-0 bg-white">
+                <td class="p-0 ${isLocked ? 'locked-col-cell' : 'bg-white'}">
                   <input type="number" min="0" step="1" data-ckey="${escapeHtml(k)}" data-genus="${escapeHtml(genus)}" data-kelas="${escapeHtml(kelas)}"
-                    value="${rawN > 0 ? rawN : ''}" placeholder="0"
-                    class="excel-cell-input text-xs font-medium text-slate-800" />
+                    value="${rawN > 0 ? rawN : ''}" placeholder="0" ${isLocked ? 'disabled title="Kolom terkunci (klik 🔒 di header untuk membuka)"' : ''}
+                    class="excel-cell-input text-xs font-medium ${isLocked ? 'locked-col-cell font-semibold' : 'text-slate-800'}" />
                 </td>
               `;
             } else {
               const f = calcFaktor(jenis, sc);
               const abund = rawN > 0 ? roundHalfUp(rawN * f) : 0;
               bodyHtml += `
-                <td class="px-2.5 py-1.5 text-right font-mono text-xs ${abund > 0 ? 'font-semibold text-ocean-900' : 'text-slate-400'}">
+                <td class="px-2.5 py-1.5 text-right font-mono text-xs ${isLocked ? 'locked-col-cell' : ''} ${abund > 0 ? 'font-semibold text-ocean-900' : 'text-slate-400'}">
                   ${fmtDot(abund)}
                 </td>
               `;
@@ -798,7 +953,6 @@
       });
       tbody.innerHTML = bodyHtml || `<tr><td colspan="${subcodes.length + 1}" class="px-4 py-8 text-center text-slate-400">Belum ada baris genus. Tambahkan lewat kotak pencarian di atas.</td></tr>`;
 
-      // TFOOT: Summary Rows
       const idxPerSc = subcodes.map(sc => {
         const f = calcFaktor(jenis, sc);
         const abundList = rows.map(r => {
@@ -832,35 +986,32 @@
         </tr>
       `;
 
-      // Bind Inline Input Events
-      tbody.querySelectorAll('.excel-cell-input').forEach(inp => {
-        inp.addEventListener('input', () => {
-          const val = parseInt(inp.value, 10);
-          if (!isNaN(val) && val > 0) {
-            state.counts[inp.dataset.ckey] = val;
-            pushRecentGenus(jenis, inp.dataset.kelas, inp.dataset.genus);
-          } else {
-            delete state.counts[inp.dataset.ckey];
-          }
+      thead.querySelectorAll('.lock-sc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sc = btn.dataset.lockSc;
+          state.lockedSubcodes[sc] = !state.lockedSubcodes[sc];
           saveState();
-          updateSummaryOnly();
-          renderRecentChips();
-          renderRekap();
+          renderMatrix();
+          showToast(
+            state.lockedSubcodes[sc]
+              ? `Subkode ${sc} dikunci 🔒 (aman dari salah ketik).`
+              : `Kunci subkode ${sc} dibuka 🔓.`,
+            'info'
+          );
         });
       });
 
-      // Bind Delete Subcode
       thead.querySelectorAll('.del-sc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const sc = btn.dataset.delSc;
           state.subcodes = state.subcodes.filter(x => x !== sc);
+          delete state.lockedSubcodes[sc];
           saveState();
           renderAll();
           showToast(`Subkode ${sc} dihapus.`, 'info');
         });
       });
 
-      // Bind Delete Row
       tbody.querySelectorAll('.del-row-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const k = btn.dataset.delRowKelas;
@@ -1024,17 +1175,9 @@
     function updateAutoSaveIndicator(label) {
       const el = document.getElementById('autoSaveText');
       if (!el) return;
-      if (label) {
-        el.textContent = label;
-        return;
-      }
+      if (label) { el.textContent = label; return; }
       const now = new Date();
-      const timeStr = now.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-      el.textContent = `Tersimpan otomatis • ${timeStr}`;
+      el.textContent = `Tersimpan otomatis • ${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
     }
 
     function saveState() {
@@ -1049,15 +1192,14 @@
 
     function loadState() {
       try {
-        // Coba muat dari key v2 terlebih dahulu, fallback ke v1 jika ada
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('input_kalkulator_plankton_goran_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed };
-          // Pastikan struktur nested tetap lengkap
           if (!state.activeRows) state.activeRows = { Fitoplankton: [], Zooplankton: [], Bentos: [] };
           if (!state.counts) state.counts = {};
           if (!state.params) state.params = {};
+          if (!state.lockedSubcodes) state.lockedSubcodes = {};
           if (!state.recentGenera) state.recentGenera = [];
           if (!Array.isArray(state.subcodes) || state.subcodes.length === 0) state.subcodes = [...DEFAULT_SUBCODES];
           updateAutoSaveIndicator('Data dipulihkan dari browser');
@@ -1352,7 +1494,7 @@
         const q = qInp.value.trim().toLowerCase();
         const matches = state.genusDb.filter(g => g.Jenis === state.kategori && (!q || g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q))).slice(0, 30);
         if (matches.length === 0) {
-          qDD.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">Tidak ditemukan di database. Tambahkan di tab <b>Database Genus &amp; WoRMS</b>.</div>`;
+          qDD.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">Tidak ditemukan di database. Tambahkan di tab <b>Database &amp; Referensi Taksonomi</b>.</div>`;
         } else {
           qDD.innerHTML = matches.map(m => `
             <div data-g="${escapeHtml(m.Genus)}" data-k="${escapeHtml(m.Kelas)}" class="autocomplete-item cursor-pointer px-3 py-2 flex items-center justify-between text-xs">
@@ -1387,8 +1529,52 @@
       document.getElementById('filterCatRekap').addEventListener('change', renderRekap);
       document.getElementById('dbSearchInput').addEventListener('input', renderDatabaseTable);
 
-      // Exports
-      // CSV Import (Reusable handler untuk header & tab Database)
+      // Exports Excel (.xlsx) - Hitung & Hasil
+      document.getElementById('exportHitungBtn').addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library SheetJS gagal dimuat. Periksa koneksi internet.', 'error');
+          return;
+        }
+        try {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildHitAOA('Fitoplankton')), 'Fito hit');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Fitoplankton', true)), 'ni hit fito');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildHitAOA('Zooplankton')), 'Zoo hit');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Zooplankton', true)), 'ni hit zoo');
+          if ((state.activeRows.Bentos || []).length > 0) {
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildHitAOA('Bentos')), 'Bentos hit');
+          }
+          const safeKode = (state.kodeSampel || 'Plankton').replace(/[^a-zA-Z0-9_-]/g, '_');
+          XLSX.writeFile(wb, `Hitung_Data_Plankton_${safeKode}.xlsx`);
+          showToast('Hitung_Data_Plankton.xlsx berhasil diunduh!');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membuat file Excel perhitungan.', 'error');
+        }
+      });
+
+      document.getElementById('exportHasilBtn').addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library SheetJS gagal dimuat. Periksa koneksi internet.', 'error');
+          return;
+        }
+        try {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Fitoplankton', false)), 'Fito');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Zooplankton', false)), 'Zoo');
+          if ((state.activeRows.Bentos || []).length > 0) {
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Bentos', false)), 'Bentos');
+          }
+          const safeKode = (state.kodeSampel || 'Plankton').replace(/[^a-zA-Z0-9_-]/g, '_');
+          XLSX.writeFile(wb, `Hasil_Data_Plankton_${safeKode}.xlsx`);
+          showToast('Hasil_Data_Plankton.xlsx berhasil diunduh!');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membuat file Excel hasil.', 'error');
+        }
+      });
+
+      // CSV Import
       function handleCsvImportFile(file, inputEl) {
         if (!file) return;
         const reader = new FileReader();
@@ -1428,7 +1614,6 @@
         return added;
       }
 
-      // Auto-load jika database_genus_4.csv atau database_genus.csv ada di folder yang sama
       async function tryAutoLoadLocalCsv() {
         for (const fname of ['database_genus_4.csv', 'database_genus.csv']) {
           try {
@@ -1444,18 +1629,15 @@
       }
       tryAutoLoadLocalCsv();
 
-      document.getElementById('csvUploadInput').addEventListener('change', (e) => {
-        handleCsvImportFile(e.target.files[0], e.target);
-      });
-      document.getElementById('headerCsvUploadInput').addEventListener('change', (e) => {
-        handleCsvImportFile(e.target.files[0], e.target);
-      });
+      document.getElementById('csvUploadInput').addEventListener('change', (e) => handleCsvImportFile(e.target.files[0], e.target));
+      document.getElementById('headerCsvUploadInput').addEventListener('change', (e) => handleCsvImportFile(e.target.files[0], e.target));
 
       // WoRMS API
       document.getElementById('wormsSearchBtn').addEventListener('click', async () => {
         const q = document.getElementById('wormsQueryInput').value.trim();
         const box = document.getElementById('wormsResultBox');
         if (!q) return;
+        updateQuickRefLinks(q);
         box.className = 'rounded-lg p-3 text-xs border bg-slate-50 border-slate-200';
         box.textContent = 'Mencari di WoRMS...';
         box.classList.remove('hidden');
@@ -1465,16 +1647,43 @@
           if (Array.isArray(data) && data.length) {
             const best = data.find(r => r.status === 'accepted' && r.rank === 'Genus') || data[0];
             box.className = 'rounded-lg p-3 text-xs border bg-emeraldlab-50 border-emeraldlab-200 text-emeraldlab-800';
-            box.innerHTML = `<b>${formatScientificHtml(best.scientificname)}</b> · Kelas: ${escapeHtml(best.class || '-')}`;
-            document.getElementById('manualKelas').value = (best.class || '').toUpperCase();
+            box.innerHTML = `<b>WoRMS:</b> ${formatScientificHtml(best.scientificname)} · Filum: ${escapeHtml(best.phylum || '-')} · Kelas: ${escapeHtml(best.class || '-')}`;
+            document.getElementById('manualKelas').value = (best.class || best.phylum || '').toUpperCase();
             document.getElementById('manualGenus').value = `${best.scientificname} sp.`;
           } else {
             box.className = 'rounded-lg p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800';
-            box.textContent = 'Tidak ditemukan di WoRMS.';
+            box.textContent = 'Tidak ditemukan di WoRMS. Coba cek lewat tautan GBIF / AlgaeBase di bawah.';
           }
         } catch (err) {
           box.className = 'rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800';
-          box.textContent = 'Gagal terhubung ke WoRMS.';
+          box.textContent = 'Gagal terhubung ke API WoRMS.';
+        }
+      });
+
+      // GBIF API
+      document.getElementById('gbifSearchBtn').addEventListener('click', async () => {
+        const q = document.getElementById('wormsQueryInput').value.trim();
+        const box = document.getElementById('wormsResultBox');
+        if (!q) return;
+        updateQuickRefLinks(q);
+        box.className = 'rounded-lg p-3 text-xs border bg-slate-50 border-slate-200';
+        box.textContent = 'Mencari di GBIF...';
+        box.classList.remove('hidden');
+        try {
+          const res = await fetch(`https://api.gbif.org/v1/species/match?name=${encodeURIComponent(q)}`);
+          const data = await res.json();
+          if (data && data.usageKey) {
+            box.className = 'rounded-lg p-3 text-xs border bg-sky-50 border-sky-200 text-sky-900';
+            box.innerHTML = `<b>GBIF:</b> ${formatScientificHtml(data.canonicalName || data.scientificName)} · Filum: ${escapeHtml(data.phylum || '-')} · Kelas: ${escapeHtml(data.class || '-')} (${escapeHtml(data.status || '-')})`;
+            document.getElementById('manualKelas').value = (data.class || data.phylum || '').toUpperCase();
+            document.getElementById('manualGenus').value = `${data.canonicalName || q} sp.`;
+          } else {
+            box.className = 'rounded-lg p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800';
+            box.textContent = 'Tidak ditemukan di GBIF.';
+          }
+        } catch (err) {
+          box.className = 'rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800';
+          box.textContent = 'Gagal terhubung ke API GBIF.';
         }
       });
 
@@ -1525,13 +1734,10 @@
       document.getElementById('confirmClearBtn').addEventListener('click', () => {
         state.kodeSampel = '';
         state.subcodes = [''];
-        state.activeRows = {
-          Fitoplankton: [],
-          Zooplankton: [],
-          Bentos: []
-        };
+        state.activeRows = { Fitoplankton: [], Zooplankton: [], Bentos: [] };
         state.counts = {};
         state.params = {};
+        state.lockedSubcodes = {};
         state.recentGenera = [];
         saveState();
         renderAll();
