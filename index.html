@@ -113,6 +113,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .toast-anim { animation: fadeSlide 0.2s ease-out forwards; }
+    @keyframes rowHighlight {
+      0% { background-color: #A7F3D0; }
+      70% { background-color: #D1FAE5; }
+      100% { background-color: transparent; }
+    }
+    .row-highlight-anim td {
+      animation: rowHighlight 1.8s ease-out forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased flex flex-col">
@@ -1160,17 +1168,48 @@
       if (state.recentGenera.length > 20) state.recentGenera.length = 20;
     }
 
+    function focusGenusRow(jenis, kelas, genus) {
+      // Pastikan mode tampilan adalah Input Cacahan agar sel input tersedia
+      if (state.displayMode !== 'cacahan') {
+        state.displayMode = 'cacahan';
+        syncControlStates();
+        renderMatrix();
+      }
+      // Cari subkode pertama yang tidak terkunci (atau subkode pertama jika semua terkunci)
+      const targetSc = state.subcodes.find(sc => !state.lockedSubcodes[sc]) || state.subcodes[0];
+      if (!targetSc) return;
+      const key = countKey(jenis, kelas, genus, targetSc);
+      setTimeout(() => {
+        const inp = document.querySelector(`input.excel-cell-input[data-ckey="${CSS.escape(key)}"]`);
+        if (inp) {
+          const row = inp.closest('tr');
+          if (row) {
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            row.classList.remove('row-highlight-anim');
+            void row.offsetWidth; // trigger reflow
+            row.classList.add('row-highlight-anim');
+          }
+          if (!inp.disabled) {
+            inp.focus({ preventScroll: true });
+            inp.select();
+          }
+        }
+      }, 60);
+    }
+
     function addRowToMatrix(jenis, kelas, genus) {
       if (!state.activeRows[jenis]) state.activeRows[jenis] = [];
-      const exists = state.activeRows[jenis].some(r => r.kelas === kelas && r.genus.toLowerCase() === genus.toLowerCase());
-      if (!exists) {
+      const existing = state.activeRows[jenis].find(r => r.kelas === kelas && r.genus.toLowerCase() === genus.toLowerCase());
+      if (!existing) {
         state.activeRows[jenis].push({ kelas, genus });
         pushRecentGenus(jenis, kelas, genus);
         saveState();
         renderAll();
         showToast(`${genus} ditambahkan ke tabel ${jenis}.`);
+        focusGenusRow(jenis, kelas, genus);
       } else {
-        showToast(`${genus} sudah ada di tabel.`, 'info');
+        showToast(`${genus} sudah ada di tabel — kursor diarahkan ke sana.`, 'info');
+        focusGenusRow(jenis, existing.kelas, existing.genus);
       }
     }
 
