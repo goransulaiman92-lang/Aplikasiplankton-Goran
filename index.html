@@ -932,7 +932,8 @@
               <div class="flex items-center justify-between gap-2">
                 <span>${formatScientificHtml(genus)}</span>
                 <button type="button" data-del-row-kelas="${escapeHtml(kelas)}" data-del-row-genus="${escapeHtml(genus)}"
-                  title="Hapus baris" class="del-row-btn text-slate-300 hover:text-rose-500 text-[10px] font-bold">✕</button>
+                  title="Hapus genus ${escapeHtml(genus)} dari tabel"
+                  class="del-row-btn px-1.5 py-0.5 rounded text-rose-400 hover:text-rose-700 hover:bg-rose-50 text-[11px] font-bold transition">✕</button>
               </div>
             </td>
           `;
@@ -1026,9 +1027,16 @@
         btn.addEventListener('click', () => {
           const k = btn.dataset.delRowKelas;
           const g = btn.dataset.delRowGenus;
+          // Hapus baris genus dari tabel aktif
           state.activeRows[jenis] = state.activeRows[jenis].filter(r => !(r.kelas === k && r.genus === g));
+          // Hapus juga semua angka cacahan milik genus tersebut di seluruh subkode
+          const prefix = `${jenis}||${k}||${g}||`;
+          Object.keys(state.counts).forEach(ck => {
+            if (ck.startsWith(prefix)) delete state.counts[ck];
+          });
           saveState();
           renderAll();
+          showToast(`Genus "${g}" beserta angka cacahannya dihapus.`, 'info');
         });
       });
     }
@@ -1338,13 +1346,34 @@
       document.getElementById('dbCountBentos').textContent = state.genusDb.filter(g => g.Jenis === 'Bentos').length;
       const q = document.getElementById('dbSearchInput').value.trim().toLowerCase();
       const filtered = q ? state.genusDb.filter(g => g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q) || g.Jenis.toLowerCase().includes(q)) : state.genusDb;
-      document.getElementById('dbTableBody').innerHTML = filtered.slice(0, 200).map(g => `
+      const tbody = document.getElementById('dbTableBody');
+      tbody.innerHTML = filtered.slice(0, 200).map(g => `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-1.5 text-slate-600">${escapeHtml(g.Jenis)}</td>
           <td class="px-3 py-1.5 text-slate-500 text-[11px]">${escapeHtml(g.Kelas)}</td>
-          <td class="px-3 py-1.5 font-medium">${formatScientificHtml(g.Genus)}</td>
+          <td class="px-3 py-1.5 font-medium">
+            <div class="flex items-center justify-between gap-2">
+              <span>${formatScientificHtml(g.Genus)}</span>
+              <button type="button" data-del-db-jenis="${escapeHtml(g.Jenis)}" data-del-db-kelas="${escapeHtml(g.Kelas)}" data-del-db-genus="${escapeHtml(g.Genus)}"
+                title="Hapus ${escapeHtml(g.Genus)} dari database"
+                class="del-db-btn px-1.5 py-0.5 rounded text-rose-400 hover:text-rose-700 hover:bg-rose-50 text-[11px] font-bold transition">✕</button>
+            </div>
+          </td>
         </tr>
       `).join('');
+
+      tbody.querySelectorAll('.del-db-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const j = btn.dataset.delDbJenis;
+          const k = btn.dataset.delDbKelas;
+          const g = btn.dataset.delDbGenus;
+          state.genusDb = state.genusDb.filter(item => !(item.Jenis === j && item.Kelas === k && item.Genus === g));
+          saveState();
+          renderDatabaseTable();
+          document.getElementById('headerDbCount').textContent = fmtDot(state.genusDb.length);
+          showToast(`Genus "${g}" dihapus dari database.`, 'info');
+        });
+      });
     }
 
     function renderAll() {
