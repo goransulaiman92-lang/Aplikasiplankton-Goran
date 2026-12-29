@@ -1111,74 +1111,85 @@
       // Auto-save angka cacahan & navigasi keyboard Excel-style
       tbody.querySelectorAll('input.excel-cell-input').forEach(inp => {
         inp.addEventListener('input', () => {
-          const key = inp.dataset.ckey;
-          const raw = inp.value.trim();
-          const val = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
-          if (val > 0) {
-            state.counts[key] = val;
-          } else {
-            delete state.counts[key];
-          }
+          const val = parseFloat(inp.value);
+          state.counts[inp.dataset.ckey] = isNaN(val) || val < 0 ? 0 : Math.floor(val);
+          pushRecentGenus(jenis, inp.dataset.kelas, inp.dataset.genus);
           saveState();
           updateSummaryOnly();
-          renderRekap();
+          renderRecentChips();
         });
 
-        // Navigasi keyboard Excel-style: Enter, ArrowDown, ArrowUp, ArrowLeft, ArrowRight
+        // Navigasi keyboard Excel-style: Enter, ArrowDown, ArrowUp, ArrowLeft, ArrowRight, PageDown, PageUp
         inp.addEventListener('keydown', (e) => {
           const td = inp.closest('td');
           const tr = inp.closest('tr');
           const colIdx = td ? td.cellIndex : -1;
 
+          function focusAndScrollCell(targetInp) {
+            if (!targetInp) return;
+            targetInp.focus({ preventScroll: true });
+            targetInp.select();
+
+            // Paksa scroll pada wadah tabel (.overflow-y-auto) agar selalu mengikuti kursor
+            const scrollContainer = targetInp.closest('.overflow-y-auto');
+            if (scrollContainer) {
+              const cRect = scrollContainer.getBoundingClientRect();
+              const tRect = targetInp.getBoundingClientRect();
+              const stickyHeaderHeight = 76; // 2 baris header (36px + 36px) + border
+              const bottomPadding = 24;
+
+              if (tRect.top < cRect.top + stickyHeaderHeight) {
+                scrollContainer.scrollTop -= (cRect.top + stickyHeaderHeight - tRect.top);
+              } else if (tRect.bottom > cRect.bottom - bottomPadding) {
+                scrollContainer.scrollTop += (tRect.bottom - (cRect.bottom - bottomPadding));
+              }
+
+              // Scroll horizontal jika sel keluar ke kanan/kiri
+              const stickyCol = targetInp.closest('tr')?.querySelector('td.sticky-col');
+              const stickyColWidth = stickyCol ? stickyCol.getBoundingClientRect().width + 8 : 160;
+              if (tRect.left < cRect.left + stickyColWidth) {
+                scrollContainer.scrollLeft -= (cRect.left + stickyColWidth - tRect.left);
+              } else if (tRect.right > cRect.right - 16) {
+                scrollContainer.scrollLeft += (tRect.right - (cRect.right - 16));
+              }
+            } else {
+              targetInp.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
+            }
+          }
+
           if (e.key === 'Enter' || e.key === 'ArrowDown') {
             e.preventDefault();
-            let nextTr = tr?.nextElementSibling;
-            while (nextTr) {
-              const targetCell = colIdx >= 0 ? nextTr.cells[colIdx] : null;
-              const nextInp = targetCell ? targetCell.querySelector('input.excel-cell-input:not(:disabled)') : null;
-              if (nextInp) {
-                nextInp.focus();
-                nextInp.select();
-                break;
-              }
+            let nextTr = tr ? tr.nextElementSibling : null;
+            while (nextTr && !nextTr.classList.contains('genus-row')) {
               nextTr = nextTr.nextElementSibling;
+            }
+            if (nextTr && colIdx >= 0 && nextTr.cells[colIdx]) {
+              const target = nextTr.cells[colIdx].querySelector('input.excel-cell-input:not([disabled])');
+              focusAndScrollCell(target);
             }
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            let prevTr = tr?.previousElementSibling;
-            while (prevTr) {
-              const targetCell = colIdx >= 0 ? prevTr.cells[colIdx] : null;
-              const prevInp = targetCell ? targetCell.querySelector('input.excel-cell-input:not(:disabled)') : null;
-              if (prevInp) {
-                prevInp.focus();
-                prevInp.select();
-                break;
-              }
+            let prevTr = tr ? tr.previousElementSibling : null;
+            while (prevTr && !prevTr.classList.contains('genus-row')) {
               prevTr = prevTr.previousElementSibling;
             }
-          } else if (e.key === 'ArrowRight' && colIdx >= 0) {
-            let nextCell = td.nextElementSibling;
-            while (nextCell) {
-              const nextInp = nextCell.querySelector('input.excel-cell-input:not(:disabled)');
-              if (nextInp) {
-                e.preventDefault();
-                nextInp.focus();
-                nextInp.select();
-                break;
-              }
-              nextCell = nextCell.nextElementSibling;
+            if (prevTr && colIdx >= 0 && prevTr.cells[colIdx]) {
+              const target = prevTr.cells[colIdx].querySelector('input.excel-cell-input:not([disabled])');
+              focusAndScrollCell(target);
             }
-          } else if (e.key === 'ArrowLeft' && colIdx >= 0) {
-            let prevCell = td.previousElementSibling;
-            while (prevCell) {
-              const prevInp = prevCell.querySelector('input.excel-cell-input:not(:disabled)');
-              if (prevInp) {
-                e.preventDefault();
-                prevInp.focus();
-                prevInp.select();
-                break;
-              }
-              prevCell = prevCell.previousElementSibling;
+          } else if (e.key === 'ArrowRight') {
+            let nextTd = td ? td.nextElementSibling : null;
+            while (nextTd) {
+              const target = nextTd.querySelector('input.excel-cell-input:not([disabled])');
+              if (target) { e.preventDefault(); focusAndScrollCell(target); break; }
+              nextTd = nextTd.nextElementSibling;
+            }
+          } else if (e.key === 'ArrowLeft') {
+            let prevTd = td ? td.previousElementSibling : null;
+            while (prevTd) {
+              const target = prevTd.querySelector('input.excel-cell-input:not([disabled])');
+              if (target) { e.preventDefault(); focusAndScrollCell(target); break; }
+              prevTd = prevTd.previousElementSibling;
             }
           }
         });
