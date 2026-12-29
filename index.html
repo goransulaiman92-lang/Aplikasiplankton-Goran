@@ -341,23 +341,6 @@
         <div id="paramsDrawerBody" class="overflow-x-auto rounded-lg border border-slate-200"></div>
       </div>
 
-      <!-- Quick Add Genus Bar + Recent Chips -->
-      <div class="lab-card p-3.5 space-y-2.5">
-        <div class="flex flex-col md:flex-row md:items-center gap-2.5">
-          <div class="relative flex-1">
-            <input id="quickGenusSearch" type="text" autocomplete="off"
-              placeholder="+ Tambah Genus ke Tabel (ketik beberapa huruf, mis: Chaetoceros, Navicula, Nereis...)"
-              class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40 focus:border-emeraldlab-500" />
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35"/>
-            </svg>
-            <div id="quickAutocomplete" class="hidden autocomplete-list absolute z-30 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100"></div>
-          </div>
-          <button type="button" id="quickAddGenusBtn" class="px-4 py-2 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition shrink-0">
-            + Tambah Baris Genus
-          </button>
-        </div>
-
       <!-- Recent Genus Chips -->
       <div class="lab-card px-3.5 py-2.5 flex flex-wrap items-center gap-1.5">
         <span class="text-[11px] font-bold text-ocean-800 mr-1">⚡ Genus Sebelumnya:</span>
