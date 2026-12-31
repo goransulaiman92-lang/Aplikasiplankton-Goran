@@ -184,6 +184,17 @@
     .row-highlight-anim td {
       animation: rowHighlight 1.8s ease-out forwards;
     }
+    /* kursor input: kontras tinggi */
+    #matrixTbody tr.genus-row:focus-within td, #matrixTbody tr.genus-row:focus-within td.sticky-col { background: #FEF08A !important; animation: none; }
+    #matrixTbody tr.genus-row:focus-within td.sticky-col { box-shadow: inset 7px 0 0 #EA580C; color: #111827 !important; font-weight: 800; }
+    .excel-matrix .excel-cell-input:focus {
+      background: #111827 !important; color: #FDE047 !important; caret-color: #FDE047;
+      font-size: 18px !important; font-weight: 800 !important;
+      outline: 4px solid #EA580C !important; outline-offset: -1px; position: relative; z-index: 2;
+    }
+    .excel-matrix .excel-cell-input:focus::placeholder { color: #FDE047; opacity: 1; }
+    .excel-matrix .excel-cell-input:focus::selection { background: #FDE047; color: #111827; }
+    .excel-matrix thead th.col-active { background: #EA580C !important; color: #fff; }
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased flex flex-col">
@@ -1867,6 +1878,15 @@
       });
 
       document.addEventListener('keydown', jumpByInitial, true);
+      // tandai kepala kolom stasiun yang sedang diisi
+      const clearCol = () => document.querySelectorAll('#matrixThead th.col-active').forEach(th => th.classList.remove('col-active'));
+      document.addEventListener('focusin', e => {
+        clearCol();
+        if (!e.target.classList.contains('excel-cell-input')) return;
+        const th = document.querySelectorAll('#matrixThead tr:nth-child(2) th')[e.target.closest('td').cellIndex - 1];
+        if (th) th.classList.add('col-active');
+      });
+      document.addEventListener('focusout', clearCol);
       document.addEventListener('wheel', e => {
         const t = document.activeElement;
         if (t && t.type === 'number' && e.target === t) t.blur();
