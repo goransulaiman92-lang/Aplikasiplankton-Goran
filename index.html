@@ -235,7 +235,7 @@
       </div>
 
       <!-- Horizontal Navigation Tabs + Sticky Quick Add Genus -->
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 -mb-px pb-2 lg:pb-0">
+      <div class="flex flex-col gap-2 pb-2">
         <nav class="flex items-center gap-1 overflow-x-auto" aria-label="Menu Utama">
           <button type="button" data-main-tab="viewMatrix" class="main-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emeraldlab-600 text-ocean-900 whitespace-nowrap transition flex items-center gap-1.5">
             <span>📋</span> Input Matriks (Excel-Style)
@@ -252,7 +252,10 @@
         </nav>
 
         <!-- Sticky Quick Add Genus Bar (selalu terlihat saat scroll) -->
-        <div id="stickyAddGenusBar" class="flex items-center gap-2 lg:pb-1.5 w-full lg:w-auto lg:min-w-[380px]">
+        <div id="stickyAddGenusBar" class="flex items-center gap-2 w-full max-w-xl">
+          <select id="quickHabitat" aria-label="Habitat" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+            <option value="">Semua</option><option value="L">Laut</option><option value="P">Payau</option><option value="T">Tawar</option>
+          </select>
           <div class="relative flex-1">
             <input id="quickGenusSearch" type="text" autocomplete="off"
               placeholder="+ Tambah Genus (mis: Chaetoceros...)"
@@ -359,7 +362,7 @@
           </table>
         </div>
         <div class="px-4 py-2 bg-surface border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span>💡 Klik langsung sel mana saja di bawah kolom <b>Kode Lab</b> untuk mengetik cacahan (<code>n</code>). Tekan <b>Enter</b> atau <b>Tab</b> untuk pindah cepat.</span>
+          <span>💡 Klik langsung sel mana saja di bawah kolom <b>Kode Lab</b> untuk mengetik cacahan (<code>n</code>). Tekan <b>Enter</b> atau <b>Tab</b> untuk pindah cepat. Ketik <b>inisial genus</b> (mis. <code>cha</code>) untuk lompat ke barisnya di kolom yang sama.</span>
           <span id="matrixUnitLabel" class="font-bold text-ocean-800">Satuan: sel/m³ (ROUND_HALF_UP)</span>
         </div>
       </div>
@@ -391,6 +394,8 @@
       <div class="lab-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-display text-sm font-bold text-ocean-900">Ringkasan Indeks Ekologi per Subkode</h2>
+          <label class="text-xs font-semibold text-slate-600 ml-auto">H' bentos:
+            <select id="logBentos" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white"><option value="log2">log2</option><option value="ln">ln</option></select></label>
           <select id="filterCatRekap" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
             <option value="ALL">Semua Kategori</option>
             <option value="Fitoplankton">Fitoplankton</option>
@@ -466,7 +471,7 @@
         <div class="lg:col-span-5 lab-card p-5 space-y-5">
           <div>
             <h2 class="font-display text-sm font-bold text-ocean-900">Import database_genus.csv</h2>
-            <p class="text-xs text-slate-500 mt-0.5 mb-3">Unggah file CSV 3 kolom (<code>Jenis, Kelas, Genus</code>) untuk memuat seluruh genus secara permanen ke browser.</p>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">Unggah file CSV (<code>Jenis, Kelas, Genus</code>, opsional <code>Habitat</code> L/P/T) untuk memuat seluruh genus secara permanen ke browser.</p>
             <label class="cursor-pointer inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white text-xs font-bold transition shadow-sm">
               📂 Import database_genus.csv
               <input type="file" id="csvUploadInput" accept=".csv" class="hidden" />
@@ -520,6 +525,10 @@
               <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Zoo: <span id="dbCountZoo">0</span></span>
               <span class="px-2.5 py-1 rounded-full bg-emeraldlab-50 text-emeraldlab-700 border border-emeraldlab-100">Bentos: <span id="dbCountBentos">0</span></span>
             </div>
+            <select id="dbHabitat" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+              <option value="">Semua habitat</option><option value="L">Laut</option><option value="P">Payau</option><option value="T">Tawar</option>
+            </select>
+            <button type="button" id="exportDbBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">⬇️ Ekspor CSV</button>
             <input id="dbSearchInput" type="text" placeholder="Cari genus, kelas, atau filum..."
               class="w-full sm:w-56 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldlab-500/40" />
           </div>
@@ -554,7 +563,7 @@
             <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside pt-1">
               <li><b>Fito hit</b> &amp; <b>ni hit fito</b></li>
               <li><b>Zoo hit</b> &amp; <b>ni hit zoo</b></li>
-              <li><b>Bentos hit</b> (jika ada data Bentos)</li>
+              <li><b>Bentos hit</b> &amp; <b>ni hit bentos</b> (jika ada data Bentos)</li>
             </ul>
           </div>
           <button id="exportHitungBtn" type="button" class="w-full py-3 rounded-xl bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-sm font-bold shadow-md transition">
@@ -620,6 +629,8 @@
     </div>
   </div>
 
+  <div id="jumpHint" class="hidden fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl bg-ocean-900 text-white text-sm font-bold shadow-xl"></div>
+
   <!-- TOAST -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
@@ -631,138 +642,160 @@
     //    Zooplankton : dikelompokkan berdasarkan FILUM
     //    Bentos      : dikelompokkan berdasarkan KELAS
     // ========================================================
+    // [Jenis, Kelas/Filum, Habitat (L=laut, P=payau, T=tawar; kosong=belum diisi), genus]
+    // nama tanpa awalan "=" otomatis diberi " sp."
     const DEFAULT_GENUS_DB = [
-      // --- FITOPLANKTON (Kelas: BACILLARIOPHYCEAE) ---
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Achnanthes sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Actinocylus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Amphiprora sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Amphora sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Asterionella sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Asteromphalus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Bacillaria sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Bacteriastrum sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Biddulphia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Campylodiscus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cerataulina sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Chaetoceros sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Climacosphaenia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cocconeis sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Corethron sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Coscinodiscus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cyclotella sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cylindrotheca sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Cymbella sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Diploneis sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Ditylum sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Eucampia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Fragilaria sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Gomphonema sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Guinardia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Gyrosigma sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Hemiaulus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Lauderia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Leptocylindrus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Licmophora sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Melosira sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Navicula sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Nitzschia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Odontella sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Pinnularia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Pleurosigma sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Pseudo-nitzschia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Rhizosolenia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Skeletonema sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Stephanopyxis sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Surirella sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Synedra sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Thalassionema sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Thalassiosira sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Thalassiothrix sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'BACILLARIOPHYCEAE', Genus: 'Triceratium sp.' },
-
-      // --- FITOPLANKTON (Kelas: DINOPHYCEAE) ---
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Alexandrium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Ceratium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Dinophysis sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Gonyaulax sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Gymnodinium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Noctiluca sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Peridinium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Prorocentrum sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Protoperidinium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Pyrocystis sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Pyrodinium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'DINOPHYCEAE', Genus: 'Tripos sp.' },
-
-      // --- FITOPLANKTON (Kelas: CYANOPHYCEAE) ---
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Anabaena sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Lyngbya sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Merismopedia sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Microcystis sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Oscillatoria sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Phormidium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Spirulina sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CYANOPHYCEAE', Genus: 'Trichodesmium sp.' },
-
-      // --- FITOPLANKTON (Kelas: CHLOROPHYCEAE & EUGLENOPHYCEAE) ---
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Chlorella sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Closterium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Cosmarium sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Pediastrum sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Scenedesmus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Spirogyra sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Staurastrum sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'CHLOROPHYCEAE', Genus: 'Volvox sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'EUGLENOPHYCEAE', Genus: 'Euglena sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'EUGLENOPHYCEAE', Genus: 'Phacus sp.' },
-      { Jenis: 'Fitoplankton', Kelas: 'EUGLENOPHYCEAE', Genus: 'Trachelomonas sp.' },
-
-      // --- ZOOPLANKTON (Dikelompokkan berdasarkan FILUM) ---
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Acartia sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Calanus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Centropages sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Corycaeus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Cyclops sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Daphnia sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Eucalanus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Euterpina sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Microsetella sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Moina sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Nauplius (stadia)' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Oithona sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Oncaea sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Paracalanus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Pseudodiaptomus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Temora sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ARTHROPODA', Genus: 'Zoea (stadia)' },
-      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Codonellopsis sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Favella sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Tintinnopsis sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CILIOPHORA', Genus: 'Tintinnus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CHAETOGNATHA', Genus: 'Sagitta sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CHORDATA', Genus: 'Fritillaria sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'CHORDATA', Genus: 'Oikopleura sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ROTIFERA', Genus: 'Brachionus sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ROTIFERA', Genus: 'Keratella sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'ROTIFERA', Genus: 'Polyarthra sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'MOLLUSCA', Genus: 'Veliger (larva)' },
-      { Jenis: 'Zooplankton', Kelas: 'ANNELIDA', Genus: 'Trochophore (larva)' },
-      { Jenis: 'Zooplankton', Kelas: 'CNIDARIA', Genus: 'Obelia sp.' },
-      { Jenis: 'Zooplankton', Kelas: 'FORAMINIFERA', Genus: 'Globigerina sp.' },
-
-      // --- BENTOS (Kelas) ---
-      { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Anadara sp.' },
-      { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Donax sp.' },
-      { Jenis: 'Bentos', Kelas: 'BIVALVIA', Genus: 'Mytilus sp.' },
-      { Jenis: 'Bentos', Kelas: 'GASTROPODA', Genus: 'Cerithium sp.' },
-      { Jenis: 'Bentos', Kelas: 'GASTROPODA', Genus: 'Terebralia sp.' },
-      { Jenis: 'Bentos', Kelas: 'GASTROPODA', Genus: 'Turritella sp.' },
-      { Jenis: 'Bentos', Kelas: 'MALACOSTRACA', Genus: 'Gammarus sp.' },
-      { Jenis: 'Bentos', Kelas: 'MALACOSTRACA', Genus: 'Penaeus sp.' },
-      { Jenis: 'Bentos', Kelas: 'MALACOSTRACA', Genus: 'Portunus sp.' },
-      { Jenis: 'Bentos', Kelas: 'POLYCHAETA', Genus: 'Nereis sp.' },
-      { Jenis: 'Bentos', Kelas: 'POLYCHAETA', Genus: 'Capitella sp.' },
-    ];
+      ["Bentos", "ANTHOZOA", "", "Hormathia"],
+      ["Bentos", "ASTEROIDEA", "L", "Astropecten|Culcita|Linckia|Protoreaster"],
+      ["Bentos", "BIVALVIA", "LP", "Anadara|Atrina|Barbatia|Chama|Codakia|Corbula|Crassostrea|Donax|Gafrarium|Geloina|Isognomon|Marcia|Meretrix|Musculista|Mytilus|Nucula|Nuculana|Perna|Pinna|Placuna|Polymesoda|Saccostrea|Tegillarca|Tellina|Venerupis"],
+      ["Bentos", "BIVALVIA", "T", "Anodonta|Corbicula|Limnoperna|Pilsbryoconcha|Pisidium|Sinanodonta|Sphaerium"],
+      ["Bentos", "CRUSTACEAE", "", "Acanthosquilla|Albunea|Allorchestes|Anentome|Anonyx|Apollon|Atylus|Atypopenaeus|Balanus|Calappa|Callianassa|Campylaspis|Clistocoeloma|Crangon|Cumacea|Cyclograpsus|Dardanus|Diasterope|Diastylis|Dulichia|Ebalia|Ericthonius|Eubrolgus|Euphausia|Euplax|Eusirus|Exosphaeroma|F. Majidae (sp1)|Gnathia|Hemigrapsus|Heterotanais|Lagunogammarus|Leptochelia|Leptognatha|Leucosia|Lucifer|Maera|Megalopa of Branchyura (sp1)|Munida|Neomysis|Neopanope|Ogyrides|Oratosquilla|Orchomene|Pagunstes|Paguristes|Palaemonetes|Panopeus|Paracleistostoma|Paramoera|Parapanaeus|Parapasiphae|Parasiphae|Pasiphaea|Petrolisthes|Photis|Phtisica|Pinnotheres|Pisidia|Pleusirus|Podopthalmus|Pontogeneia|Potamon|Pthilantura|Ptilanthura|Ptychognatus|Rhitropanupeus|Scalpella|Sergestes|Sub Ordo Caridea (sp1)|Sub Ordo Natantia (sp1)|Syrrhoe|Tanais sp|Thalamita|Trachypeneus|Tritella|Upogebia|Westwoodilla"],
+      ["Bentos", "CRUSTACEAE", "LP", "Alpheus|Ampelisca|Apseudes|Charybdis|Cirolana|Clibanarius|Corophium|Diogenes|Grandidierella|Macrophthalmus|Metapenaeus|Ocypode|Scylla|Sesarma|Squilla"],
+      ["Bentos", "CRUSTACEAE", "T", "Asellus|Caridina|Hyalella|Macrobrachium|Parathelphusa"],
+      ["Bentos", "DIPTERA", "T", "Chironomus"],
+      ["Bentos", "DIPTERA", "", "Erystalis|Parargyractis"],
+      ["Bentos", "ECHINODERMATA", "", "Amphioplus|Brisaster|Echinarachnius|Gorgonocephalus|Ophiarachnella|Ophioconis|Ophiura|Stereoderma|Sub Class Holothuroidea (sp1)|Sub Class Ophiuroidea (sp1)|Sub Class Ophiuroidea|Thyonella"],
+      ["Bentos", "ECHINODERMATA", "L", "Amphiura|Cerebratulus|Holothuria|Ophiocoma"],
+      ["Bentos", "ECHINOIDEA", "L", "Clypeaster|Diadema|Echinometra|Laganum|Tripneustes"],
+      ["Bentos", "ECHIURA", "", "Thalassema"],
+      ["Bentos", "EPHEMEROPTERA", "", "Ameletus|Choroterpes|Isonychia|Neoephemera|Potamanthus"],
+      ["Bentos", "EPHEMEROPTERA", "T", "Baetis|Ephemerella|Heptagenia|Hydropsyche"],
+      ["Bentos", "GASTROPODA", "LP", "Assiminea|Batillaria|Canarium|Cassidula|Cerithidea|Cerithium|Clypeomorus|Conus|Cymbiola|Cypraea|Ellobium|Haminoea|Littoraria|Littorina|Murex|Nassarius|Natica|Nerita|Oliva|Olivella|Polinices|Rhinoclavis|Strombus|Telescopium|Terebralia|Thais|Trochus|Turritella|Umbonium"],
+      ["Bentos", "GASTROPODA", "T", "Bellamya|Bithynia|Brotia|Digoniostoma|Filopaludina|Gyraulus|Indoplanorbis|Lymnaea|Melanoides|Physa|Physella|Pila|Pomacea|Radix|Septaria|Sulcospira|Tarebia|Thiara"],
+      ["Bentos", "GASTROPODA", "LPT", "Clithon|Neritina"],
+      ["Bentos", "GASTROPODA", "", "Faunus|Micrura|Ovatella|Pythia sp|Syncera|Terebra|Tubulanus"],
+      ["Bentos", "HEMIPTERA", "", "Gerris|Rhagovelia|Rheumatobates"],
+      ["Bentos", "HIRUDINEA", "T", "Erpobdella|Glossiphonia|Helobdella|Hirudinaria"],
+      ["Bentos", "HOLOTHUROIDEA", "L", "Stichopus|Synapta"],
+      ["Bentos", "INSECTA", "T", "Ablabesmyia|Agriocnemis|Caenis|Chaoborus|Corydalus|Cricotopus|Culicoides|Elmis|Ephemera|Ischnura|Leptocerus|Leptophlebia|Libellula|Macrostemum|Micronecta|Neoperla|Orthetrum|Perla|Polypedilum|Procladius|Psephenus|Simulium|Stenelmis|Tanypus|Tanytarsus|Thalerosphyrus|Tipula"],
+      ["Bentos", "MALACOSTRACA", "LPT", "Gammarus"],
+      ["Bentos", "MALACOSTRACA", "LP", "Penaeus|Portunus|Uca"],
+      ["Bentos", "NEMATODA", "", "Worm (sp1)"],
+      ["Bentos", "NEMERTINA", "", "Carinoma"],
+      ["Bentos", "NEMERTINA", "L", "Lineus"],
+      ["Bentos", "ODONATA", "", "Aeshna|Agrion|Archilestes|Argia|Branchiodrillus|Erythrodiplax|Gomphaeshna|Gomphoides|Hetaerina|Ladona|Lestes|Macromia|Neocordulia|Neurocordulia|Ophiogomphus|Perithemis|Somatochlora"],
+      ["Bentos", "ODONATA", "T", "Gomphus"],
+      ["Bentos", "OLIGOCHAETA", "T", "Aulodrilus|Branchiura|Chaetogaster|Dero|Limnodrilus|Lumbriculus|Nais|Pristina|Tubifex"],
+      ["Bentos", "OLIGOCHAETA", "", "F. Lumbriculidae (sp1)|Limnodrillus|Paranais"],
+      ["Bentos", "OLIGOCHAETA", "LP", "Trachycardium"],
+      ["Bentos", "OPHIUROIDEA", "L", "Ophiactis|Ophiothrix"],
+      ["Bentos", "PELECYPODA", "", "Chione|Siliqua"],
+      ["Bentos", "PELECYPODA", "LP", "Mactra|Modiolus|Paphia|Solen"],
+      ["Bentos", "PLATYHELMINTHES", "", "27-4-2018|P8023|Platyhelminthes (sp1)."],
+      ["Bentos", "PLECOPTERA", "", "Acroneuria|Isoperla|Perlinella"],
+      ["Bentos", "POLYCHAETA", "", "Aglaophamus|Amblyosyllis|Ammotryphane|Amphicteis|Amphithrite|Aphrodita|Arenicola|Aricidea|Class Polychaeta (sp1)|Drillonereis|Eteone|Exogone|F. Ampharetidae (sp1)|Flabelligeta|Hesperonoe|Hololepida|Hydroides|Lepidemetria|Lepidonotus|Marphysa|Myriochele|Naineris|Nicomache|Ophelina|Parahesione|Paralacydonia|Paraonis|Pareurythoe|Pherusa|Pholoe|Pisione|Pista|Polycirrus|Polynoe|Potamilla|Prilonereis|Pseudoeurythoe|Rhodine|Scalibregma|Scolecolepis|Sigambra|Spiophanes|Stauronereis|Sthenelais|Streblosoma|Terebellides|Trichobranchus|Trochochaeta"],
+      ["Bentos", "POLYCHAETA", "LP", "Ampharete|Armandia|Capitella|Cirratulus|Cossura|Diopatra|Eunice|Glycera|Goniada|Heteromastus|Lumbrineris|Magelona|Maldane|Namalycastis|Nephtys|Nereis|Notomastus|Onuphis|Orbinia|Owenia|Pectinaria|Perinereis|Phyllodoce|Polydora|Prionospio|Sabella|Scolelepis|Scoloplos|Spio|Sternaspis|Syllis|Terebella"],
+      ["Bentos", "ROTIFERA", "", "Regadrella"],
+      ["Bentos", "SCAPHOPODA", "L", "Dentalium"],
+      ["Bentos", "SIPUNCULA", "", "Apionsoma|Aspidosiphon|Golfingia|Kel Sipuncula (sp1)|Phascolion|Themiste"],
+      ["Bentos", "SIPUNCULA", "L", "Phascolosoma|Sipunculus"],
+      ["Bentos", "TRICHOPTERA", "T", "Cheumatopsyche|Polycentropus"],
+      ["Bentos", "TRICHOPTERA", "", "Macronema|Microsema|Neotrichia|Tinodes|Wormaldia"],
+      ["Bentos", "TURBELLARIA", "T", "Dugesia"],
+      ["Fitoplankton", "BACILLARIOPHYCEAE", "T", "Acanthoceras|Asterionella|Caloneis|Cymatopleura|Cymbella|Diatoma|Encyonema|Epithemia|Eunotia|Frustulia|Gomphonema|Hantzschia|Hydrosera|Meridion|Neidium|Pinnularia|Rhoicosphenia|Rhopalodia|Sellaphora|Stauroneis|Stephanodiscus|Tabellaria|Ulnaria|Urosolenia"],
+      ["Fitoplankton", "BACILLARIOPHYCEAE", "LPT", "Achnanthes|Amphiprora|Amphora|Bacillaria|Campylodiscus|Cocconeis|Cyclotella|Cylindrotheca|Diploneis|Entomoneis|Fragilaria|Gyrosigma|Melosira|Navicula|Nitzschia|Pleurosigma|Rhabdonema|Striatella|Surirella|Synedra|Tryblionella"],
+      ["Fitoplankton", "BACILLARIOPHYCEAE", "", "Achnanthidium|Actinella|Actinocylus|Adlafia|Amphicampa|Amphicocconeis|Amphipleura|Anaulus|Aneumastus|Anomoeoneis|Anorthoneis|Arachnoidiscus|Ardissonea|Attheya|Aulacodiscus|Auliscus|Austariella|Berkeleya|Biremis|Bleakeleya|Brachysira|Campyloneis|Capartogramma|Catacombas|Cavinula|Centronella|Ceratoneis|Chamaepinnularia|Climaconeis|Climacosphenia|Cocconeiopsis|Conticribra|Cosmiodiscus|Cosmioneis|Craspedostauros|Craticula|Ctenophora|Cyclophora|Cymatodiscus|Cymatosira|Cymbellonitzschia|Cymbopleura|Delicata|Delphineis|Denticula|Diademoides|Diadesmis|Diatomella|Dictyoneis|Didymosphenia|Dimeregramma|Dimerogramma|Discostella|Donkinia|Encyonopsis|Entopyla|Eolimna|Ethmodiscus|Eucocconeis|Eunophora|Eunotogramma|Extubocellulus|Fallacia|Fistulifera|Fragilariforma|Geissleria|Glyphodesmis|Gogorevia|Gomphoneis|Gomphonella|Gomphosphenia|Gossleriella|Halamphora|Hannaea|Haslea|Hippodonta|Humidophila|Hyalodiscus|Hyalosynedra|Iconella|Karayevia|Kobayasiella|Krasskella|Lemnicola|Lindavia|Lioloma|Lithodesmioides|Luticola|Lyrella|Martyana|Mastoneis|Mayamaea|Meuniera|Microcostatus|Minidiscus|Mostogloia|Muelleria|Nanofrustulum|Navicymbula|Neidiopsis|Neohuttonia|Neomoelleria|Neostreptotheca|Nupela|Odontidium|Oestrupia|Omphalopsis|Opephora|Orthoseira|Palmeria|Parlibellus|Petroneis|Placoneis|Plagiogramma|Plagiotropis|Planothidium|Platessa|Pleurosira|Podocystis|Porosira|Psammodictyon|Psammothidium|Pseudoguinardia|Reimeria|Rhaphoneis|Rhoicosigma|Roperia|Rophalodia|Rossithidium|Seminavis|Shionodiscus|Simonsenia|Stauroforma|Staurosirella|Stellarima|Stenopterobia|Stephanocyclus|Stictodiscus|Stigmophora|Sundstroemia|Tabularia|Terpsinoe|Tetracyclus|Toxarium|Trachyneis|Trachysphenia|Trieres|Trigonium|Triploceros|Triposolenia"],
+      ["Fitoplankton", "BACILLARIOPHYCEAE", "L", "Asterolampra|Bacteriastrum|Bellerochea|Biddulphia|Cerataulina|Chaetoceros|Climacodium|Climacosphaenia|Corethron|Coscinodiscus|Detonula|Ditylum|Eucampia|Grammatophora|Guinardia|Helicotheca|Hemiaulus|Hemidiscus|Isthmia|Lauderia|Leptocylindrus|Licmophora|Mastogloia|Odontella|Palmerina|Planktoniella|Podosira|Pseudo-nitzschia|Rhizosolenia|Schroederella|Skeletonema|Streptotheca|Thalassionema|Thalassiothrix|Triceratium"],
+      ["Fitoplankton", "CHLOROPHYCEAE", "", "Acanthosphaera|Acrosiphonia|Actinochloris|Actinosphaerium|Acutodesmus|Amphikorikos|Aphanochaete|Apiocystis|Apodochloris|Arthrochaete|Ascochloris|Askenasyella|Asterarcys|Asterochloris|Asterococcus|Asteromonas|Astrephomene|Astrocladium|Atractomorpha|Auxenochlorella|Bambusina|Barranca|Basicladia|Botryosphaerella|Brachiomonas|Bracteacoccus|Bulbochaetae|Caespitella|Carteria|Catenococcus|Cecidochloris|Cedercreutziella|Cerasterias|Chaetomnion|Chaetomorpha|Chaetonema|Chaetonemopsis|Chalarodora|Chara|Characiochloris|Characiopodium|Characiosiphon|Characium|Chlamydocapsa|Chlamydomonadopsis|Chlorangiella|Chlorangiochloris|Chlorangiopsis|Chloranomala|Chloroclonium|Chlorococcopsis|Chlorofilum|Chlorogonium|Chlorohippotes|Chlorolobion|Chloromonas|Chlorosarcinopsis|Chlorotetraedron|Chlorotylium|Chodatella|Chodatodesmus|Choreoclonium|Cloniophora|Closteridium|Closteriococcus|Clostridium|Coccobotrys|Coelastrella|Coelastropsis|Coenobotrys|Coenochloris|Coenococcus|Coenocystis|Coenodispora|Coleochaete|Comasiella|Crenacantha|Crucigeniopsis|Crucigloea|Curvastrum|Cylindrocapsa|Cylindrocapsopsis|Cystomonas|Danubia|Desmatractum|Desmochloris|Desmotetra|Diacanthos|Diaphragma|Didymosporangium|Diplosphaera|Docidium|Drapanaldia|Draparnaldia|Draparnaldioides|Draparnaldiopsis|Drepanochloris|Dysmorphococcus|Echinosphaeridium|Elaterodiscus|Emergococcus|Emergosphaera|Enallax|Endoclonium|Endophyton|Entodictyon|Epibolium|Eremosphaera|Ererella|Errerella|Ettlia|Euastropsis|Eutetramorus|Fasciculochloris|Ferricystis|Flechtneria|Follicularia|Franceia|Fritschiella|Fusochloris|Fusola|Garhundacystis|Geminella|Gilbertsmithia|Gloeococcus|Gloeodendron|Gloeoplax|Gloetotilla|Gloiodictyon|Gonatoblaste|Gongrosira|Gongrosirella|Gregiochloris|Gymnozyga|Haematococcus|Hafniomonas|Halochlorococcum|Halosarcinochlamys|Hariotina|Helierella|Herposteiron|Heterotetracystis|Hindakochloris|Hofmania|Hormidium|Hormotila|Hormotilopsis|Hydrianum|Hylodesmus|Ignatius|Interfilum|Ireksokonia|Iwanoffia|Jaagiella|Klebahniella|Klebsormidium|Komarekia|Korshikoviella|Korshikoviobispora|Kyliniella|Kymatotrichon|Lacunastrum|Lauterborniella|Leptosira|Leptosiropsis|Lobocharacium|Lobochlamys|Lochmiopsis|Makinoella|Malleochloris|Mamiella|Mantoniella|Marsupiomonas|Messastrum|Metapolytoma|Micractinium|Micratinium|Microglena|Micromonas|Micropoa|Microthamnion|Monactinus|Monostroma|Mougeotiopsis|Myrmecia|Myxonemopsis|Nannochloropsis|Nautocapsa|Nayalia|Neochloris|Neocystis|Neodesmus|Neospongiococcum|Nephroselmis|Nitella|Octogoniella|Octosporiella|Oltmannsiellopsis|Oncosaccus|Oogamochlamys|Oophila|Ostreococcus|Pachycladon|Palmella|Palmellopsis|Palmellosphaerium|Palmoclathrus|Palmococcus|Palmodictyon|Palmophyllum|Parallela|Parapediastrum|Parietochloris|Paulschulzia|Pectinodesmus|Pedinomonas|Periplegmatium|Phacotus|Phaseolaria|Physocytium|Picochlorum|Picocystis|Pilinella|Pithophora|Placosphaera|Planctococcus|Planktococcomyxa|Planktosphaera|Pleurangium|Pleurastrum|Pleurococcus|Ploeotila|Podohedriella|Poloidion|Polyedriopsis|Polytoma|Polytomella|Prasinococcus|Prasinoderma|Protococcus|Protoderma|Protosiphon|Pseudendoelonium|Pseudocarteria|Pseudochaete|Pseudocharacium|Pseudochlorangium|Pseudococcomyxa|Pseudodictyochloris|Pseudodidymocystis|Pseudokirchneriella|Pseudoneochloris|Pseudopediastrum|Pseudoplanophila|Pseudoquadrigula|Pseudoscourfieldia|Pseudospongiococcum|Pseudostephanoptera|Pseudotetracystis|Pseudotetraspora|Pseudotetrastrum|Pseudotrebouxia|Pseudotrochiscia|Pteromonas|Pterosperma|Pycnococcus|Pyramimonas|Radicarteria|Radiococcus|Radiofilum|Raphidocelis|Raphidonema|Rhizoclonium|Sarcinochlamys|Schistochilium|Schizochlamys|Schizochloris|Schizogonium|Schizomeris|Schmidledesmus|Schroederiella|Scotiellopsis|Sirogonium|Skujaster|Skvortzoviothrix|Sorastrum|Soropediastrum|Spermatozopsis|Sphaerastrum|Sphaerochloris|Sphaerococcomyxa|Sphaeroneocystis|Sphaeroplea|Sphaerozosma|Sphaerozoum|Spirotaenia|Spongiochloris|Sporocladopsis|Sporotetras|Stauridium|Staurogenia|Steinedesmus|Stephanosphaera|Stereococcus|Streptochlora|Stylosphaeridiella|Stylosphaeridium|Tabris|Tetmemorus|Tetrabaena|Tetrachlorella|Tetracystis|Tetraedroides|Tetrallantos|Tetranephris|Tetrapedia|Tetraptera|Tetrapteromonas|Tetraspora|Tetrasporidium|Thamniochaete|Thamniochloris|Thamniolum|Thorakochloris|Tomaculum|Trentepohlia|Trichodiscus|Triptera|Trochiscia|Trochisciopsis|Truncatulus|Tumulofilum|Ulva|Urospora|Uvulifera|Valkanoviella|Verdigellas|Verrucodesmus|Watanabea|Westellopsis|Willea|Wislouchiella|Yadavaea|Zoddaea|Zygnemopsis|Zygomitus"],
+      ["Fitoplankton", "CHLOROPHYCEAE", "T", "Actinastrum|Ankistrodesmus|Ankyra|Arthrodesmus|Bulbochaete|Chaetophora|Chlamydomonas|Chlorococcum|Cladophora|Closteriopsis|Coelastrum|Crucigenia|Crucigeniella|Desmodesmus|Dictyosphaerium|Dimorphococcus|Elakatothrix|Eudorina|Golenkinia|Gonium|Hydrodictyon|Kirchneriella|Lagerheimia|Microspora|Monoraphidium|Mougeotia|Nephrocytium|Oedogonium|Oocystis|Pandorina|Pediastrum|Pleodorina|Quadrigula|Scenedesmus|Schroederia|Selenastrum|Sphaerocystis|Spondylosium|Stigeoclonium|Tetradesmus|Tetraedron|Tetrastrum|Treubaria|Ulothrix|Volvox|Westella|Xanthidium|Zygnema"],
+      ["Fitoplankton", "CHLOROPHYCEAE", "LPT", "Chlorella|Dunaliella|Tetraselmis"],
+      ["Fitoplankton", "CHRYSOPHYCEAE", "", "Algirosphaera|Braarudosphaera|Calcidiscus|Chromulina|Chrysamoeba|Chrysocapsa|Chrysolepidomonas|Chrysonebula|Chrysosaccus|Chrysotila|Coccolithus|Coronosphaera|Cyclagelosphaera|Cyclonexis|Distephanus|Epipyxis|Florisphaera|Gladiolithus|Helicosphaera|Hibberdia|Lagynion|Ochromonas|Ochrosphaera|Oikomonas|Paraphysomonas|Pedinella|Phaeoplaca|Pleurochrysis|Poterioochromonas|Pseudochattonella|Pteridomonas|Rhabdosphaera|Rhizochromulina|Scyphosphaera|Spumella|Tergestiella|Tesselaria|Umbellosphaera|Umbilicosphaera|Uroglenopsis"],
+      ["Fitoplankton", "CHRYSOPHYCEAE", "T", "Chrysosphaerella|Dinobryon|Mallomonas|Synura|Uroglena"],
+      ["Fitoplankton", "COSCINODISCOPHYCEAE", "L", "Actinoptychus|Asteromphalus|Stephanopyxis|Thalassiosira"],
+      ["Fitoplankton", "COSCINODISCOPHYCEAE", "T", "Aulacoseira"],
+      ["Fitoplankton", "COSCINODISCOPHYCEAE", "", "Azpeitia|Cyclostephanos|Dimerocoris"],
+      ["Fitoplankton", "COSCINODISCOPHYCEAE", "LPT", "Paralia"],
+      ["Fitoplankton", "CRYPTOPHYCEAE", "", "Chilomonas|Chroomonas|Falcomonas|Geminigera|Goniomonas|Guillardia|Hannusia|Hemiselmis|Komma|Proteomonas|Rhinomonas|Storeatula|Streatula|Teleaulax"],
+      ["Fitoplankton", "CRYPTOPHYCEAE", "LPT", "Cryptomonas|Plagioselmis|Rhodomonas"],
+      ["Fitoplankton", "CYANOPHYCEAE", "", "Ammatoidea|Amphithrix|Anacystis|Arthronema|Asterocapsa|Aulosira|Blennothrix|Borzia|Brasilonema|Calothrix|Capsosira|Chamaesiphon|Chlorogloeopsis|Chondrocystis|Chroococcidiopsis|Chroogloeocystis|Coelasphaerium|Coleodesmium|Crinalium|Crocosphaera|Cyanobacterium|Cyanobium|Cyanocystis|Cyanodictyon|Cyanosarcina|Cyanospira|Cyanothece|Cylindrospermum|Dactylococcopsis|Dermocarpa|Dermocarpella|Dichothrix|Euhalothece|Fischerella|Fremyella|Geitleria|Geitleribactron|Geitlerinema|Geminocystis|Gloeobacter|Gloeocapsopsis|Gloeothece|Gloeotrichia|Halomicronema|Halospirulina|Halothece|Hapalosiphon|Hassallia|Homoeothrix|Hormoscilla|Hydrocoleum|Iyengariella|Jaaginema|Johannesbaptistia|Johanseninema|Katagnymene|Komvophoron|Mastigocladopsis|Mastigocladus|Microchaete|Microcoleus|Mojavia|Myxosarcina|Nostochopsis|Pelagothrix|Petalonema|Pivularia|Placoma|Planktolyngbya|Planktothricoides|Plectonema|Pleurocapsa|Prochlorococcus|Prochloron|Prochlorothrix|Pseudophormidium|Radiocystis|Rhabdoderma|Rivularia|Rubidibacter|Schizothrix|Scytonema|Scytonematopsis|Solentia|Sphaerocavum|Sphaerospermopsis|Spirirestis|Stanieria|Starria|Stigonema|Symphyonema|Symphyonemopsis|Symploca|Synechocystis|Thermosynechococcus|Tolypothrix|Trichocoleus|Trichormus|Tychonema|Umezakia|Westiellopsis|Wilmottia|Xenococcus"],
+      ["Fitoplankton", "CYANOPHYCEAE", "LPT", "Anabaena|Chroococcus|Gomphosphaeria|Leptolyngbya|Merismopedia|Oscillatoria|Phormidium|Pseudanabaena|Spirulina|Synechococcus"],
+      ["Fitoplankton", "CYANOPHYCEAE", "T", "Anabaenopsis|Aphanizomenon|Aphanocapsa|Aphanothece|Arthrospira|Coelosphaerium|Cylindrospermopsis|Dolichospermum|Gloeocapsa|Limnothrix|Microcystis|Nostoc|Planktothrix|Raphidiopsis|Snowella|Woronichinia"],
+      ["Fitoplankton", "CYANOPHYCEAE", "LP", "Lyngbya|Nodularia|Richelia|Trichodesmium"],
+      ["Fitoplankton", "DICTYOCHOPHYCEAE", "", "Apedinella|Florenciella|Pseudopedinella"],
+      ["Fitoplankton", "DICTYOCHOPHYCEAE", "L", "Dictyocha|Octactis"],
+      ["Fitoplankton", "DINOPHYCEAE", "", "Acanthodinium|Achradina|Actiniscus|Adenoides|Adinimonas|Aduncodinium|Amphidiniella|Amphidiniopsis|Amphidoma|Amphilothus|Amylax|Amyloodinium|Ankistrodinium|Ansanella|Apicoporus|Apocalathium|Archaeperidinium|Asterodinium|Asulcocephalium|Azadinium|Baldinia|Balechina|Barrufeta|Berghiella|Bispinodinium|Blastodinium|Blepharocysta|Boreadinium|Borghiella|Brachidinium|Breviolum|Bysmatrum|Cachonina|Cachonodinium|Caladoa|Calciodinellum|Centrodinium|Ceratoperidinium|Citharistes|Cladocopium|Cladopyxidium|Cladopyxis|Coolia|Corythodinium|Craspedotella|Crypthecodinium|Cymbodinium|Dactylodinium|Dicroerisma|Dinofurcula|Diplopelta|Diplopsalis|Diplopsalopsis|Dissodinium|Dissodium|Durinskia|Durusdinium|Effremium|Ensiculifera|Epiperidinium|Epiplopsium|Erythropsidinium|Exuviaella|Fensomea|Fragilidium|Fugatium|Gaarderia|Gertia|Glenodiniopsis|Gloeodinium|Gonyodoma|Gotoius|Greuetodinium|Gymnoxanthella|Gyrodiniellum|Haplodinium|Hemidinium|Herdmania|Heteraulacus|Heterobractum|Heterocapsa|Heterodinium|Heteroschisma|Jadwigia|Johsia|Karlodinium|Katodinium|Kirithra|Kofoidinium|Kryptoperidinium|Lebouraia|Lepidodinium|Leptodiscus|Leptophyllus|Lessardia|Levanderina|Lissodinium|Matsuokea|Mesoporos|Metaphalacroma|Micracanthodinium|Microceratium|Moestrupia|Mysticella|Naiadinium|Nematodinium|Nematopsides|Nottbeckia|Nusuttodinium|Oblea|Orinthocercus|Oxyphysis|Oxyrrhis|Pachena|Pachydinium|Palatinus|Parahistioneis|Pavillardia|Pavillardinium|Pentapharsodinium|Peridiniella|Pernambugia|Petalodinium|Pfiesteria|Pheopolykrikos|Plagiodinium|Planodinium|Plectodinium|Polarella|Polykrikos|Pomatodinium|Posoniella|Preperidinium|Pronoctiluca|Proterythropsis|Protoceratium|Protopsis|Pseliodinium|Pseudadenoides|Ptychodiscus|Pyrrhotriadinium|Pyxidinopsis|Roscoffia|Sabulodinium|Scaphodinium|Schuettiella|Sinodinium|Sinophysis|Sourniaea|Spatulodinium|Sphaerodinium|Spiniferodinium|Spiraulax|Symbiodinium|Takayama|Thecadinium|Theleodinium|Thoracosphaera|Togula|Torodinium|Tovellia|Triadinium|Unruhdinium|Vulcanodinium|Warnowia|Woloszynskia|Zooxanthella"],
+      ["Fitoplankton", "DINOPHYCEAE", "L", "Akashiwo|Alexandrium|Amphidinium|Amphisolenia|Ceratocorys|Cochlodinium|Dinophysis|Gambierdiscus|Goniodoma|Gonyaulax|Gyrodinium|Histioneis|Karenia|Lingulodinium|Margalefidinium|Noctiluca|Ornithocercus|Ostreopsis|Oxytoxum|Phalacroma|Podolampas|Prorocentrum|Protoperidinium|Pyrocystis|Pyrodinium|Pyrophacus|Scrippsiella|Tripos"],
+      ["Fitoplankton", "DINOPHYCEAE", "T", "Ceratium|Parvodinium|Peridiniopsis"],
+      ["Fitoplankton", "DINOPHYCEAE", "LPT", "Gymnodinium|Peridinium"],
+      ["Fitoplankton", "EUGLENOPHYCEAE", "", "Astasia|Cryptoglena|Discoplastis|Distigma|Entosiphon|Euglenaformis|Euglenaria|Glenodinium|Gyropaigne|Menoidium|Peranema|Petalomonas|Ploeotia|Rhabdomonas|Sphenomonas"],
+      ["Fitoplankton", "EUGLENOPHYCEAE", "T", "Colacium|Euglena|Lepocinclis|Monomorphina|Phacus|Strombomonas|Trachelomonas"],
+      ["Fitoplankton", "EUGLENOPHYCEAE", "LP", "Eutreptia|Eutreptiella"],
+      ["Fitoplankton", "FRAGILARIOPHYCEAE", "L", "Asterionellopsis"],
+      ["Fitoplankton", "FRAGILARIOPHYCEAE", "", "Fragilariopsis|Pseudostaurosira|Staurosira"],
+      ["Fitoplankton", "MEDIOPHYCEAE", "LPT", "Actinocyclus"],
+      ["Fitoplankton", "MEDIOPHYCEAE", "", "Amphitetras|Minutocellus|Neocalyptrella|Neodenticula|Phaeodactylum"],
+      ["Fitoplankton", "MEDIOPHYCEAE", "L", "Dactyliosolen|Lithodesmium|Proboscia|Pseudosolenia"],
+      ["Fitoplankton", "PRYMNESIOPHYCEAE", "", "Calyptrosphaera|Chrysochromulina|Gephyrocapsa|Isochrysis|Pavlova|Syracosphaera"],
+      ["Fitoplankton", "PRYMNESIOPHYCEAE", "LP", "Emiliania|Phaeocystis|Prymnesium"],
+      ["Fitoplankton", "RAPHIDOPHYCEAE", "LP", "Chattonella|Fibrocapsa|Heterosigma"],
+      ["Fitoplankton", "RAPHIDOPHYCEAE", "", "Vacuolaria"],
+      ["Fitoplankton", "RHODOPHYCEAE", "", "Batrachospermum|Lemanea"],
+      ["Fitoplankton", "TREBOUXIOPHYCEAE", "", "Apatococcus|Choricystis|Coccomyxa|Dictyochloropsis|Elliptochloris|Friedmannia|Koliella|Lobosphaera|Marvania|Parachlorella|Stichococcus|Trebouxia"],
+      ["Fitoplankton", "TREBOUXIOPHYCEAE", "T", "Botryococcus|Gloeocystis"],
+      ["Fitoplankton", "XANTHOPHYCEAE", "", "Arachnochloris|Botrydiopsis|Botrydium|Bumilleria|Bumilleriopsis|Characiopsis|Chlorellidium|Chloridella|Chlorocloster|Chlorogloea|Chloropedia|Chlorosaccus|Chlorothecium|Dictyosphaeriopsis|Gloeobotrys|Gloeochloris|Gloeopodium|Goniochloris|Groenlandiella|Halosphaeropsis|Heterochloris|Heterococcus|Heterodendron|Heteropedia|Ilsteria|Isthmochloron|Meringosphaera|Mischococcus|Myxochloris|Neonema|Pelagocystis|Peroniella|Pleurochloris|Polyedrium|Pseudopleurochloris|Raphidosphaera|Rhizochloris|Rhizolekane|Sphaerosorus|Stipitococcus|Tetraedriella|Tiresias|Trypanochloris|Vaucheria|Xanthonema"],
+      ["Fitoplankton", "XANTHOPHYCEAE", "T", "Centritractus|Ophiocytium|Tribonema"],
+      ["Fitoplankton", "ZYGNEMATOPHYCEAE", "", "Actinotaenium|Cylindrocystis|Netrium|Penium"],
+      ["Fitoplankton", "ZYGNEMATOPHYCEAE", "T", "Closterium|Cosmarium|Desmidium|Euastrum|Gonatozygon|Hyalotheca|Micrasterias|Pleurotaenium|Spirogyra|Staurastrum|Staurodesmus"],
+      ["Zooplankton", "ACTINOPODA", "", "Acanthometra|Collozoum|Dictyocoryne|Spongaster"],
+      ["Zooplankton", "ANNELIDA", "L", "=Larva Polychaeta (larva)|=Trochophore (larva)"],
+      ["Zooplankton", "APPENDICULARIA", "L", "Fritillaria"],
+      ["Zooplankton", "APPENDICULARIA", "", "Stegosoma"],
+      ["Zooplankton", "BIVALVIA", "", "=Larva Bivalvia (sp1)"],
+      ["Zooplankton", "BRANCHIOPODA", "T", "Alona|Bosmina|Ceriodaphnia|Chydorus|Daphnia|Diaphanosoma|Moina|Sida"],
+      ["Zooplankton", "BRANCHIOPODA", "", "Dunhevedia|Ephemeroporus|Holopedium|Ilyocryptus|Latonopsis|Pleuroxus"],
+      ["Zooplankton", "BRANCHIOPODA", "L", "Evadne|Penilia|Podon"],
+      ["Zooplankton", "CEPHALOPODA", "", "Loligo|Sepia"],
+      ["Zooplankton", "CHAETOGNATHA", "", "Aidanosagitta|Archeterokrohnia|Bathybelos|Bathyspadella|Caecosagitta|Hemispadella|Heterokrohnia|Krohnittella|Mesosagitta|Parasagitta|Paraspadella|Pterokrohnia|Pterosagitta|Serratosagitta|Solidosagitta|Spadella|Xenokrohnia|Zonosagitta"],
+      ["Zooplankton", "CHAETOGNATHA", "L", "Eukrohnia|Ferosagitta|Flaccisagitta|Krohnitta|Sagitta"],
+      ["Zooplankton", "CHORDATA", "LPT", "=Larva ikan (ichthyoplankton)|=Telur ikan (ichthyoplankton)"],
+      ["Zooplankton", "CILIOPHORA", "L", "Amphorellopsis|Rhabdonella|Tintinnus"],
+      ["Zooplankton", "CILIOPHORA", "T", "Codonella"],
+      ["Zooplankton", "CNIDARIA", "L", "Diphyes|Muggiaea|=Planula (larva)"],
+      ["Zooplankton", "COELENTERATA", "", "Chrysaora|Hydrocoryne|=Larva Coelenterata (sp1)|Phacellophora|Porpita"],
+      ["Zooplankton", "COPELATA", "", "Althoffia|Appendicularia|Bathochordaeus|Folia|Kowalevskia|Megalocercus|Mesochordaeus|Mesoikopleura|Pelagopleura|Tectillaria"],
+      ["Zooplankton", "COPELATA", "L", "Oikopleura"],
+      ["Zooplankton", "COPEPODA", "L", "Acartia|Acrocalanus|Calanus|Calocalanus|Candacia|Centropages|Clytemnestra|Copilia|Eucalanus|Euchaeta|Labidocera|Lucicutia|Macrosetella|Oncaea|Sapphirina|Scolecithrix|Temora|Tortanus|Undinula"],
+      ["Zooplankton", "COPEPODA", "", "Aegisthus|Aetideopsis|Aetideus|Augaptilus|Candaciella|Clausocalanus|Ctenocalanus|Farranula|Gaetanus|Gaidius|Heterorhabdus|Mecynocera|Metridia|Microcalanus|Monstrilla|Nannocalanus|Neocalanus|Pareucalanus|Pseudocalanus"],
+      ["Zooplankton", "COPEPODA", "LPT", "Pseudodiaptomus"],
+      ["Zooplankton", "CRUSTACEAE", "", "Acanthocyclops|Acanthodiaptomus|Acantholeberis|Acartiella|Acroperus|Alacia|Allodiaptomus|Allonella|Alonella|Alonopsis|Amallothrix|Americamysis|Anchialina|Anchistropus|Anisomysis|Anthalona|Archaeomysis|Archescolecithrix|Archiconchoecetta|Archiconchoecia|Archiconchoecilla|Archiconchoecinna|Archiconchoecissa|Arctodiaptomus|Argyrodiaptomus|Arietellus|Bathycalanus|Bathyconchoecia|Bentheuphausia|Bestiolina|Biapertura|Boreomysis|Boroecia|Bowmaniella|Bradfordiella|Bradyetes|Bradyidius|Bunops|Bythotrephes|Calanoides|Calodiaptomus|Camptocercus|Canthocamptus|Caspiomysis|Centraugaptilus|Cephalophanes|Cercopagis|Chiridiella|Chiridius|Chirundina|Clausoecia|Conchoecetta|Conchoecilla|Conchoecissa|Copidodiaptomus|Coronatella|Cyclestheria|Cypridopsis|Cypris|Dadaya|Deeveyoecia|Dentodiaptomus|Diamysis|Discoconchoecia|Disparalona|Disseta|Dolodiaptomus|Doxomysis|Drepanothrix|Ebullitiocaris|Echinisca|Eodiaptomus|Erythrops|Euaugaptilus|Eubranchipus|Euchaetomera|Euchirella|Euchiriella|Euconchoecia|Eudiaptomus|Eurobowmaniella|Euryalona|Eurycercus|Eurytemora|Farrania|Fellia|Filipinodiaptomus|Gastrosaccus|Gaussia|Gaussicia|Gigantodiaptomus|Graptoleberis|Grimaldina|Guernella|Haloptilus|Heliodiaptomus|Hemidiaptomus|Hemimysis|Hemirhabdus|Hemisiriella|Hesperodiaptomus|Heteromysis|Heterostylites|Hyperia|Idiomysis|Iheringula|Indialona|Indomysis|Ivellopsis|Katerythrops|Kurzia|Kyrtoecia|=Larvae of Brachyura|Lathonura|Latona|Leptodiaptomus|Leptodora|Leptomysis|Leydigia|Limnocalanus|Limnomysis|Lophothrix|Loricoecia|Lycomysis|Macandrewella|Macroconchoecia|Mastigodiaptomus|Megacalanus|Megafenestra|Meganyctiphanes|Mesocalanus|Mesopodopsis|Mesorhabdus|Metaconchoecia|Metadiaptomus|Metamysidopsis|Metis|Mikroconchoecia|Mimocalanus|Mixodiaptomus|Mixtocalanus|Mollicia|Monacilla|Mongolodiaptomus|Monospilus|Muelleroecia|Mysideis|Mysidella|Mysidopsis|Mysis|Nannodiaptomus|Nanomysis|Nasoecia|Nematobrachion|Nematoscelis|Neorhabdus|Neoscolecithrix|Neutrodiaptomus|Notodiaptomus|Notothrix|Nullosetigera|Obtusoecia|Onchobunops|Onchocalanus|Onychodiaptomus|Ophryoxus|Orientomysis|Orthoconchoecia|Oxyurella|Pachyptilus|Paraconchoecia|Paradiaptomus|Paraeuchaeta|Paraheterorhabdus|Paraleptomysis|Paralona|Paramisophria|Paramollicia|Paramysis|Paraugaptilus|Pareuchaeta|Parophryoxus|Parvocalanus|Peracantha|Phaenna|Platyconchoecia|Pleuromamma|Pontellopsis|Pontoptilus|Porroecia|Praunus|Proceroecia|Pseudaugaptilus|Pseudeuchaeta|Pseudhaloptilus|Pseudoamallothrix|Pseudochirella|Pseudochiriella|Pseudochydorus|Pseudoconchoecia|Pseudocyclops|Pseudomma|Pseudomoina|Pseudomysis|Pseudosida|Pteromysis|Racovitzanus|Rhopalophthalmus|Rhynchotalona|Rotundoecia|Scaphocalanus|Schistomysis|Scolecithricella|Scolecitrichopsis|Scolecocalanus|Scottocalanus|Sinocalanus|Sinodiaptomus|Skistodiaptomus|Spinocalanus|Stephos|Stilomysis|Streblocerus|Stylocheiron|Sub Class of Calanoida (sp1)|Temorites|Temoropia|Tenagomysis|Tessarabrachion|Tharybis|Thermodiaptomus|Thysanopoda|Tigriopus|Torfanus|Tropodiaptomus|Undeuchaeta|Undinella|Valdiviella|Vietodiaptomus|Vityazoecia|Wlassicsia|Xanthocalanus"],
+      ["Zooplankton", "CRUSTACEAE", "T", "Bosminopsis|Colurella|Cyclops|Diaptomus|Ectocyclops|Eucyclops|Macrocyclops|Macrothrix|Mesocyclops|Moinodaphnia|Neodiaptomus|Phyllodiaptomus|Scapholeberis|Simocephalus|Thermocyclops|Tropocyclops"],
+      ["Zooplankton", "CRUSTACEAE", "L", "Calanopia|Canthocalanus|Corycaeus|Cosmocalanus|=Cypris (larva)|Euphausia|Euterpina|=Megalopa (stadia)|Metacalanus|Microsetella|=Mysis (stadia)|Paracalanus|Pontella|Pontellina|Rhincalanus|Subeucalanus"],
+      ["Zooplankton", "CRUSTACEAE", "LPT", "=Copepodit (stadia)|Harpacticus|=Nauplius (stadia)|Oithona|=Zoea (stadia)"],
+      ["Zooplankton", "CTENOPHORA", "", "Aulacoctena|Bathocyroe|Bathyctena|Bolinopsis|Callianira|Cestum|Deiopea|Dryodora|Euplokamis|Eurhamphaea|Haeckelia|Hormiphora|Kiyohimea|Lampea|Leucothea|Mertensia|Mnemiopsis|Ocyropsis|Thalassocalyce|Tinerfe|Velamen"],
+      ["Zooplankton", "CTENOPHORA", "L", "Beroe|Pleurobrachia"],
+      ["Zooplankton", "DIPTERA", "", "Brilia|=Larva Chironomid (sp1)"],
+      ["Zooplankton", "ECHINODERMATA", "L", "=Auricularia (larva)|=Bipinnaria (larva)|=Pluteus (larva)"],
+      ["Zooplankton", "ECHINOIDEA", "", "Dendraster"],
+      ["Zooplankton", "FORAMINIFERA", "L", "Globigerina|Globigerinoides|Orbulina"],
+      ["Zooplankton", "FORAMINIFERA", "", "Pulleniatina"],
+      ["Zooplankton", "GASTROPODA", "L", "Atlanta|Creseis|Limacina"],
+      ["Zooplankton", "GASTROPODA", "", "Cavolinia|Cephalobrachia|Clio|Corolla|Cymbulia|Desmopterus|Diacavolinia|Diacria|Heliconoides|Hyalocylis|Hydromyles|=Larva Gastropoda (sp1)|Massya|Paedoclione|Peraclis|Planktomya|Schizobrachium|Styliola|Thliptodon"],
+      ["Zooplankton", "GASTROTRICHA", "", "Chaetonotus"],
+      ["Zooplankton", "HYDROZOA", "", "Aequorea|Agalma|Aglantha|Amphinema|Apolemia|Athorybia|Bargmannia|Bathyphysa|Bougainvillia|Bythotiara|Catablema|Cladonema|Clytia|Corymorpha|Cosmetira|Cyclocanna|Dipleurosoma|Dipurena|Ectopleura|Eirene|Erenna|Eucheilota|Eucodonium|Euphysa|Eutima|Eutonina|Gonionemus|Gossea|Halitholus|Halopsis|Helgicirrha|Hippopodius|Homoeonema|Hybocodon|Laodicea|Leuckartiara|Lizzia|Lovenella|Lychnagalma|Melicertum|Mitrocomella|Modeeria|Nanomia|Nemopsis|Neoturris|Phialella|Phialopsis|Podocoryne|Praya|Proboscidactyla|Ptychogastria|Ptychogena|Rathkea|Resomia|Rosacea|Solmaris|Solmundella|Staurophora|Tesserogastria|Tiaropsis|Tima|Turritopsis|Velella|Zanclea"],
+      ["Zooplankton", "HYDROZOA", "L", "Aglaura|Lensia|Liriope|Obelia"],
+      ["Zooplankton", "MALACOSTRACA", "", "Acanthomysis|Acetes|Amphipoda|Mysidium|Neomysis|Nyctiphanes|Pseudeuphausia|Siriella|Thysanoessa"],
+      ["Zooplankton", "MALACOSTRACA", "L", "Lucifer"],
+      ["Zooplankton", "MOLLUSCA", "LPT", "=Veliger (larva)"],
+      ["Zooplankton", "NEMATODA", "", "=Larva Nematoda (sp1)|Worm (sp1)"],
+      ["Zooplankton", "OLIGOCHAETA", "", "Aelosoma"],
+      ["Zooplankton", "OSTRACODA", "L", "Conchoecia"],
+      ["Zooplankton", "OSTRACODA", "", "Cypridina|Halocypria|Halocypris|Macrocypridina"],
+      ["Zooplankton", "PELECYPODA", "", "=Larva Pelecypoda (sp1)"],
+      ["Zooplankton", "POLYCHAETA", "", "=Larva Polychaeta (sp1)|Poeobius|Pontodora|Sphaeroclorum"],
+      ["Zooplankton", "POLYCHAETA", "L", "Tomopteris"],
+      ["Zooplankton", "PROTOZOA", "", "Acanthochiasma|Acanthocorus|Acanthocorys|Acanthocystis|Acantholithium|Acanthostomella|Achantometron|Acineria|Acineta|Actinelius|Actinomonas|Actinophrys|Actinosphaerium|Albatrossiella|Ammonia|Amoeba|Amphileptus|Amphilithium|Amphilonche|Amphorella|Amphorides|Amphronella|Amplectella|Anthocyrtidium|Ascampbelliella|Aspidisca|Astracantha|Astramoeba|Astrolophus|Atlanticella|Aulacantha|Aulosphaera|Blepharisma|Bodo|Bolivina|Brandtiella|Bursaridium|Caenomorpha|Calocyclas|Candeina|Cannosphaera|Capselina|Carchesium|Castanella|Cenadrulella|Cercomonas|Chaena|Challengeron|Chaos|Chilodonella|Chlamydodon|Chrisomonas|Ciliophrys|Circoporus|Clamylodon|Class of Ciliata (sp1)|Clathrulina|Clevea|Climacocylis|Coccodiscus|Cochliopodium|Codonellasp.|Coelodendrum|Coelographis|Coelothamnus|Collosphaera|Colpidium|Colpoda|Concharium|Coxliella|Cyclidium|Cyclogramma|Cymatocylis|Cyttarocylis|Daturella|Dentagloborotalia|Diaphanoeca|Dictyocysta|Dictyophamus|Dileptus|Dorataspis|Drymosphaera|Dysteria|Ebria|Elaeorhanis|Elphidium|Ephelota|Epicancella|Epiplocyloides|Eucecryphalus|Eucoronis|Euglipha|Euplotes|Folliculina|Frontonia|Frontoniella|Gastronaula|Gastrostyla|Gazelletta|Gigartacon|Glaucoma|Globigerinella|Globigerinita|Globoturborotalita|Gromia|Haliomma|Halophrya|Halteria|Hastigerina|Heleopera|Hermesinum|Holosticha|Hyialosphenia|Kerona|Laackmanniella|Lacrymaria|Laxodes|Lesquereusia|Leucophrys|Lithelius|Lithoptera|Litonotus|Loxophyllum|Mayorella|Medusetta|Metacylis|Metopus|Microthorax|Monosiga|Nassula|Nebela|Nuclearia|Octodendron|Opercularia|Ophiopluteus|Ophryoglena|Orcadia|Orinthocercus|Ormosella|Oroscena|Orthodon|Oxytricha|Parafavella|Paramaecium|Paranassula|Pareuglypha|Paulinella|Pelomyxa|Penardia|Peroecus|Petalotricha|Phaeodina|Philaster|Physalophrya|Physomonas|Plagiacantha|Pleurocanium|Pleuronema|Pleurspis|Podophyra|Prorodon|Protorhabdonella|Pterocanium|Ptychocilis|Ptychocylis|Pylospyris|Quadrulella|Raphidiophrys|Rosalina|Sagosphaera|Sexangularia|Spathidium|Sphaeroidinella|Sphaerozum|Spirostomum|Stauracon|Steenstrupiella|Stelidiella|Stenosemella|Stephanopogon|Stokesia|Streptomonas|Strobidium|Strombilidium|Stylicauda|Stylonychia|Stylonychya|Telonema|Tenuitella|Tetrahymena|Textullaria|Thalassicolla|Thecamoeba|Theoconus|Tilinia|Tokophrya|Trachellofillum|Trachelocerca|Tretomphalus|Trichodina|Trimastigamoeba|Trinema|Trochiliolides|Turborotalita|Tuscarora|Undellopsis|Uronema|Urostyla|Urotricha|Vaginicola|Vampyrella|Vannella|Wailesella|Xystonellopsis|Zootamnion|Zoothamnium"],
+      ["Zooplankton", "PROTOZOA", "L", "Acanthometron|Codonaria|Codonellopsis|Dadayiella|Epiplocylis|Eutintinnus|Favella|Globorotalia|Helicostomella|Leprotintinnus|Mesodinium|Parundella|Salpingella|Sticholonche|Strombidium|Tintinnidium|Tintinnopsis|Undella|Xystonella"],
+      ["Zooplankton", "PROTOZOA", "T", "Arcella|Centropyxis|Coleps|Didinium|Difflugia|Epistylis|Euglypha|Paramecium|Stentor|Vorticella"],
+      ["Zooplankton", "ROTIFERA", "", "Abtrochtha|Acyclus|Adineta|Albertia|Anomopus|Argonotholca|Aspelta|Asplachna|Asplanchnopus|Atrochus|Balatro|Beauchampia|Bipalpus|Birgea|Bradyscela|Bryceella|Ceratotrocha|Chromogaster|Collotheca|Conochiloides|Cupelopagis|Cyrtonia|Dicranophorus|Didymodactylus|Diplois|Dissotrocha|Dorystoma|Drilophaga|Elosa|Embata|Encentrum|Enteroplea|Eosphora|Eothinia|Erignatha|Eudactylota|F. Philodidae (sp1)|Fadeewella|Floscularia|Habrotrocha|Harringia|Henoceros|Hertwigella|Horaella|Itura|Lacinularia|Limnias|Lindia|Lophocharis|Macrotrachela|Metadiaschiza|Microcodides|Microcodon|Mniobia|Monostylla|Myersinella|Notommata|Octotrocha|Otostephanus|Paracolurella|Paradicranophorus|Pedalia|Pedipartia|Philodinavus|Pleuretra|Pleurotrocha|Postclausa|Proales|Proalides|Proalinopsis|Pseudoharringia|Pseudonotholca|Pseudoploesoma|Ptygura|Resticula|Rhinoglena|Rotatoria|Rousseletia|Scaridium|Scepanotrocha|Schizocerca|Sinantherina|Sphyrias|Squatinella|Stephanoceros|Streptognatha|Taphrocampa|Tetramastix|Tetrasiphon|Tripleuchlanis|Trochesphaera|Trochosphaera|Tylotrocha|Wierzejskella|Wigrella|Wolga|Wulfertia|Zelinkiella"],
+      ["Zooplankton", "ROTIFERA", "T", "Anuraeopsis|Ascomorpha|Asplanchna|Cephalodella|Conochilus|Dipleuchlanis|Epiphanes|Euchlanis|Filinia|Gastropus|Hexarthra|Kellicottia|Keratella|Lecane|Lepadella|Macrochaetus|Monommata|Mytilina|Notholca|Philodina|Platyias|Ploesoma|Polyarthra|Pompholyx|Rotaria|Testudinella|Trichocerca|Trichotria"],
+      ["Zooplankton", "ROTIFERA", "LPT", "Brachionus|Synchaeta"],
+      ["Zooplankton", "SCYPHOZOA", "", "Aurelia|Cyanea|Pelagia"],
+      ["Zooplankton", "THALIACEA", "", "Brooksia|Cyclosalpa|Dolioletta|Helicosalpa|Ihlea|Metcalfina|Pegea|Pyrosoma|Ritteriella|Soestia|Thetys|Traustedtia|Weelia"],
+      ["Zooplankton", "THALIACEA", "L", "Doliolum|Salpa|Thalia"],
+      ["Zooplankton", "THECOSTRACA", "", "Balanus|Lepas"],
+      ["Zooplankton", "TURBELLARIA", "", "Microstomum"],
+      ["Zooplankton", "UROCHORDATA", "", "Sarsia"]
+    ].flatMap(([Jenis, Kelas, Habitat, list]) => list.split('|').map(n => ({ Jenis, Kelas, Habitat, Genus: n.startsWith('=') ? n.slice(1) : `${n} sp.` })));
 
     const DEFAULT_SUBCODES = ['2884', '3763', '3764', '3765', '3766', '3767', '3768'];
 
@@ -775,7 +808,7 @@
       subcodes: [...DEFAULT_SUBCODES],
       activeRows: {
         Fitoplankton: [
-          { kelas: 'BACILLARIOPHYCEAE', genus: 'Actinocylus sp.' },
+          { kelas: 'BACILLARIOPHYCEAE', genus: 'Actinocyclus sp.' },
           { kelas: 'BACILLARIOPHYCEAE', genus: 'Amphora sp.' },
           { kelas: 'BACILLARIOPHYCEAE', genus: 'Asterionella sp.' },
           { kelas: 'BACILLARIOPHYCEAE', genus: 'Bacteriastrum sp.' },
@@ -885,7 +918,8 @@
       return 'sel/m³';
     }
 
-    function calcIndices(abundArr) {
+    function calcIndices(abundArr, jenis) {
+      const log = logFn(jenis);
       const present = abundArr.filter(v => v > 0);
       const S = present.length;
       const N = present.reduce((a, b) => a + b, 0);
@@ -893,12 +927,12 @@
       let H = 0, C = 0;
       present.forEach(n => {
         const p = n / N;
-        H += -p * Math.log(p);
+        H += -p * log(p);
         C += p * p;
       });
       return {
         S, N, H,
-        E: S > 1 ? H / Math.log(S) : 0,
+        E: S > 1 ? H / log(S) : 0,
         C,
         d: N > 1 ? (S - 1) / Math.log(N) : 0,
       };
@@ -990,7 +1024,7 @@
           </tr>
         `;
         classMap[kelas].sort().forEach(genus => {
-          bodyHtml += `<tr class="genus-row transition-colors duration-75">`;
+          bodyHtml += `<tr class="genus-row transition-colors duration-75" data-name="${escapeHtml(genus.toLowerCase())}" data-label="${escapeHtml(genus)}">`;
           bodyHtml += `
             <td class="sticky-col bg-white px-2.5 py-1 font-medium text-slate-900 whitespace-nowrap transition-colors duration-75">
               <div class="inline-flex items-center gap-1.5">
@@ -1008,7 +1042,7 @@
             if (isCacahan) {
               bodyHtml += `
                 <td class="p-0 ${isLocked ? 'locked-col-cell' : 'bg-white'}">
-                  <input type="number" min="0" step="1" data-ckey="${escapeHtml(k)}" data-genus="${escapeHtml(genus)}" data-kelas="${escapeHtml(kelas)}"
+                  <input type="text" inputmode="numeric" autocomplete="off" data-ckey="${escapeHtml(k)}" data-genus="${escapeHtml(genus)}" data-kelas="${escapeHtml(kelas)}"
                     value="${rawN > 0 ? rawN : ''}" placeholder="0" ${isLocked ? 'disabled title="Kolom terkunci (klik 🔒 di header untuk membuka)"' : ''}
                     class="excel-cell-input text-xs font-medium ${isLocked ? 'locked-col-cell font-semibold' : 'text-slate-800'}" />
                 </td>
@@ -1034,7 +1068,7 @@
           const n = Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0);
           return n > 0 ? roundHalfUp(n * f) : 0;
         });
-        return calcIndices(abundList);
+        return calcIndices(abundList, jenis);
       });
 
       const tfoot = document.getElementById('matrixTfoot');
@@ -1079,7 +1113,10 @@
       thead.querySelectorAll('.del-sc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const sc = btn.dataset.delSc;
+          if (!confirm(`Hapus subkode ${sc} beserta angka cacahannya?`)) return;
           state.subcodes = state.subcodes.filter(x => x !== sc);
+          Object.keys(state.counts).forEach(k => { if (k.endsWith(`||${sc}`)) delete state.counts[k]; });
+          Object.keys(state.params).forEach(k => { if (k.endsWith(`||${sc}`)) delete state.params[k]; });
           delete state.lockedSubcodes[sc];
           saveState();
           renderAll();
@@ -1111,15 +1148,18 @@
       // Auto-save angka cacahan & navigasi keyboard Excel-style
       tbody.querySelectorAll('input.excel-cell-input').forEach(inp => {
         inp.addEventListener('input', () => {
+          inp.value = inp.value.replace(/\D/g, '');
           const val = parseFloat(inp.value);
           state.counts[inp.dataset.ckey] = isNaN(val) || val < 0 ? 0 : Math.floor(val);
           pushRecentGenus(jenis, inp.dataset.kelas, inp.dataset.genus);
           saveState();
           updateSummaryOnly();
           renderRecentChips();
+          renderRekap();
         });
 
         // Navigasi keyboard Excel-style: Enter, ArrowDown, ArrowUp, ArrowLeft, ArrowRight, PageDown, PageUp
+        inp.addEventListener('focus', () => { lastSc = inp.dataset.ckey.split('||').pop(); });
         inp.addEventListener('keydown', (e) => {
           const td = inp.closest('td');
           const tr = inp.closest('tr');
@@ -1202,6 +1242,60 @@
       if (state.recentGenera.length > 20) state.recentGenera.length = 20;
     }
 
+    let lastSc = null, typed = '', typedTimer = null;
+
+    function showJumpHint(text) {
+      const el = document.getElementById('jumpHint');
+      el.textContent = text;
+      el.classList.toggle('hidden', !text);
+    }
+
+    function clearTyped() { typed = ''; showJumpHint(''); }
+
+    // Ketik inisial genus saat kursor di tabel: pindah ke barisnya, kolom tetap
+    function jumpByInitial(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.getElementById('viewMatrix').classList.contains('hidden')) return;
+      const t = e.target;
+      const inCell = t.classList && t.classList.contains('excel-cell-input');
+      if (!inCell && t !== document.body) return;
+
+      if (e.key === 'Escape') return clearTyped();
+      if (typed && e.key === 'Enter' && !document.querySelector('tr.genus-row[data-match]')) {
+        e.preventDefault(); e.stopPropagation();
+        const q = document.getElementById('quickGenusSearch');
+        q.value = typed; clearTyped(); q.focus();
+        q.dispatchEvent(new Event('input'));
+        return;
+      }
+      if (typed && e.key === 'Backspace') typed = typed.slice(0, -1);
+      else if (/^[a-z]$/i.test(e.key) || (typed && (e.key === '-' || e.key === ' '))) typed += e.key.toLowerCase();
+      else { if (['Enter', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.key) || /^\d$/.test(e.key)) clearTyped(); return; }
+      e.preventDefault();
+
+      clearTimeout(typedTimer);
+      typedTimer = setTimeout(clearTyped, 2000);
+      const rows = [...document.querySelectorAll('#matrixTbody tr.genus-row')];
+      rows.forEach(r => r.removeAttribute('data-match'));
+      if (!typed) return showJumpHint('');
+
+      // huruf sama ditekan berulang = pindah ke genus berikutnya dengan huruf itu
+      const repeat = typed.length > 1 && [...typed].every(c => c === typed[0]);
+      let found = rows.filter(r => r.dataset.name.startsWith(typed));
+      let cycling = false;
+      if (!found.length && repeat) { found = rows.filter(r => r.dataset.name.startsWith(typed[0])); cycling = true; }
+      if (!found.length) return showJumpHint(`"${typed}" belum ada di tabel. Tekan Enter untuk mencari di database.`);
+
+      const current = found.indexOf(t.closest ? t.closest('tr') : null);
+      const row = found[cycling || typed.length === 1 ? (current + 1) % found.length : 0];
+      row.setAttribute('data-match', '1');
+      const col = inCell ? t.closest('td').cellIndex : Math.max(0, state.subcodes.indexOf(lastSc)) + 1;
+      const target = row.cells[col] && row.cells[col].querySelector('input:not([disabled])') || row.querySelector('input:not([disabled])');
+      if (target) { target.focus({ preventScroll: true }); target.select(); }
+      row.scrollIntoView({ block: 'center', inline: 'nearest' });
+      showJumpHint(`${typed} → ${row.dataset.label}${found.length > 1 ? ` (${found.indexOf(row) + 1}/${found.length})` : ''}`);
+    }
+
     function focusGenusRow(jenis, kelas, genus) {
       // Pastikan mode tampilan adalah Input Cacahan agar sel input tersedia
       if (state.displayMode !== 'cacahan') {
@@ -1210,7 +1304,8 @@
         renderMatrix();
       }
       // Cari subkode pertama yang tidak terkunci (atau subkode pertama jika semua terkunci)
-      const targetSc = state.subcodes.find(sc => !state.lockedSubcodes[sc]) || state.subcodes[0];
+      const targetSc = (state.subcodes.includes(lastSc) && !state.lockedSubcodes[lastSc]) ? lastSc
+        : state.subcodes.find(sc => !state.lockedSubcodes[sc]) || state.subcodes[0];
       if (!targetSc) return;
       const key = countKey(jenis, kelas, genus, targetSc);
       setTimeout(() => {
@@ -1233,7 +1328,7 @@
 
     function addRowToMatrix(jenis, kelas, genus) {
       if (!state.activeRows[jenis]) state.activeRows[jenis] = [];
-      const existing = state.activeRows[jenis].find(r => r.kelas === kelas && r.genus.toLowerCase() === genus.toLowerCase());
+      const existing = state.activeRows[jenis].find(r => r.genus.toLowerCase() === genus.toLowerCase());
       if (!existing) {
         state.activeRows[jenis].push({ kelas, genus });
         pushRecentGenus(jenis, kelas, genus);
@@ -1265,6 +1360,35 @@
       }
     }
 
+    const dbKey = g => `${g.Jenis}||${g.Genus.toLowerCase()}`;
+
+    // Genus bawaan baru ikut masuk walau pengguna sudah punya data tersimpan
+    function upgradeState() {
+      const fix = g => g === 'Actinocylus sp.' ? 'Actinocyclus sp.' : g;
+      Object.values(state.activeRows).forEach(rows => rows.forEach(r => { r.genus = fix(r.genus); }));
+      state.recentGenera.forEach(r => { r.genus = fix(r.genus); });
+      Object.keys(state.counts).forEach(k => {
+        if (!k.includes('||Actinocylus sp.||')) return;
+        state.counts[k.replace('Actinocylus', 'Actinocyclus')] = state.counts[k];
+        delete state.counts[k];
+      });
+      const deleted = new Set(state.deletedGenera || []);
+      const mine = new Map(state.genusDb.map(g => ({ ...g, Genus: fix(g.Genus) })).map(g => [dbKey(g), g]));
+      DEFAULT_GENUS_DB.forEach(d => {
+        const k = dbKey(d);
+        if (deleted.has(k)) return;
+        const m = mine.get(k);
+        if (!m) mine.set(k, { ...d });
+        else { m.Kelas = d.Kelas; if (!m.Habitat) m.Habitat = d.Habitat; }
+      });
+      state.genusDb = [...mine.values()].sort((a, b) => a.Jenis.localeCompare(b.Jenis) || a.Kelas.localeCompare(b.Kelas) || a.Genus.localeCompare(b.Genus));
+    }
+
+    const HABITAT_LABEL = { L: 'Laut', P: 'Payau', T: 'Tawar' };
+    const habitatText = g => [...(g.Habitat || '')].map(c => HABITAT_LABEL[c]).join(', ') || '-';
+    const inHabitat = (g, h) => !h || !g.Habitat || g.Habitat.includes(h);
+    const logFn = jenis => (jenis === 'Bentos' && state.logBentos !== 'ln') ? Math.log2 : Math.log;
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('input_kalkulator_plankton_goran_v1');
@@ -1279,6 +1403,7 @@
           if (!Array.isArray(state.subcodes) || state.subcodes.length === 0) state.subcodes = [...DEFAULT_SUBCODES];
           updateAutoSaveIndicator('Data dipulihkan dari browser');
         }
+        upgradeState();
       } catch (e) {
         console.error('Gagal membaca data tersimpan:', e);
       }
@@ -1340,7 +1465,7 @@
             totalInd += n;
             return n > 0 ? roundHalfUp(n * f) : 0;
           });
-          const idx = calcIndices(abunds);
+          const idx = calcIndices(abunds, jenis);
           if (idx.S > 0) {
             hList.push(idx.H);
             rowsHtml.push(`<tr class="hover:bg-ocean-50/40">
@@ -1371,29 +1496,32 @@
       document.getElementById('dbCountZoo').textContent = state.genusDb.filter(g => g.Jenis === 'Zooplankton').length;
       document.getElementById('dbCountBentos').textContent = state.genusDb.filter(g => g.Jenis === 'Bentos').length;
       const q = document.getElementById('dbSearchInput').value.trim().toLowerCase();
-      const filtered = q ? state.genusDb.filter(g => g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q) || g.Jenis.toLowerCase().includes(q)) : state.genusDb;
+      const hab = document.getElementById('dbHabitat').value;
+      const filtered = state.genusDb.filter(g => inHabitat(g, hab) && (!q || `${g.Genus} ${g.Kelas} ${g.Jenis}`.toLowerCase().includes(q)));
       const tbody = document.getElementById('dbTableBody');
-      tbody.innerHTML = filtered.slice(0, 200).map(g => `
+      tbody.innerHTML = filtered.slice(0, 300).map(g => `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-1.5 text-slate-600">${escapeHtml(g.Jenis)}</td>
           <td class="px-3 py-1.5 text-slate-500 text-[11px]">${escapeHtml(g.Kelas)}</td>
           <td class="px-3 py-1.5 font-medium">
             <div class="flex items-center justify-between gap-2">
-              <span>${formatScientificHtml(g.Genus)}</span>
+              <span>${formatScientificHtml(g.Genus)} <span class="text-[10px] text-slate-400">${habitatText(g)}</span></span>
               <button type="button" data-del-db-jenis="${escapeHtml(g.Jenis)}" data-del-db-kelas="${escapeHtml(g.Kelas)}" data-del-db-genus="${escapeHtml(g.Genus)}"
                 title="Hapus ${escapeHtml(g.Genus)} dari database"
                 class="del-db-btn px-1.5 py-0.5 rounded text-rose-400 hover:text-rose-700 hover:bg-rose-50 text-[11px] font-bold transition">✕</button>
             </div>
           </td>
         </tr>
-      `).join('');
+      `).join('') + (filtered.length > 300 ? `<tr><td colspan="3" class="px-3 py-2 text-center text-slate-400">Menampilkan 300 dari ${fmtDot(filtered.length)}. Ketik di kotak cari untuk menyaring.</td></tr>` : '');
 
       tbody.querySelectorAll('.del-db-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const j = btn.dataset.delDbJenis;
           const k = btn.dataset.delDbKelas;
           const g = btn.dataset.delDbGenus;
+          if (!confirm(`Hapus ${g} dari database?`)) return;
           state.genusDb = state.genusDb.filter(item => !(item.Jenis === j && item.Kelas === k && item.Genus === g));
+          state.deletedGenera = [...(state.deletedGenera || []), dbKey({ Jenis: j, Genus: g })];
           saveState();
           renderDatabaseTable();
           document.getElementById('headerDbCount').textContent = fmtDot(state.genusDb.length);
@@ -1416,7 +1544,7 @@
           const n = Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0);
           return n > 0 ? roundHalfUp(n * f) : 0;
         });
-        return calcIndices(abundList);
+        return calcIndices(abundList, jenis);
       });
 
       tfoot.innerHTML = `
@@ -1617,7 +1745,7 @@
             vals.push(v);
             if (includeCalc) {
               const p = (totals[i] > 0 && v > 0) ? v / totals[i] : 0;
-              piln.push(p > 0 ? Number((-p * Math.log(p)).toFixed(6)) : 0);
+              piln.push(p > 0 ? Number((-p * logFn(jenis)(p)).toFixed(6)) : 0);
               pi2.push(p > 0 ? Number((p * p).toFixed(6)) : 0);
             }
           });
@@ -1628,7 +1756,7 @@
       });
       const idxs = subcodes.map(sc => {
         const f = calcFaktor(jenis, sc);
-        return calcIndices(rows.map(r => roundHalfUp(Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0) * f)));
+        return calcIndices(rows.map(r => roundHalfUp(Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0) * f)), jenis);
       });
       aoa.push([]);
       aoa.push(['Jumlah Taksa', ...idxs.map(x => x.S)]);
@@ -1715,6 +1843,7 @@
         const sc = document.getElementById('newSubcodeInput').value.trim();
         if (!sc) return;
         if (!state.subcodes.includes(sc)) {
+          state.subcodes = state.subcodes.filter(Boolean);
           state.subcodes.push(sc);
           saveState();
           renderAll();
@@ -1724,6 +1853,25 @@
         document.getElementById('addSubcodeModal').classList.add('hidden');
       });
 
+      document.getElementById('newSubcodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('confirmAddSubcodeBtn').click(); });
+      document.getElementById('dbHabitat').addEventListener('change', renderDatabaseTable);
+      const logSel = document.getElementById('logBentos');
+      logSel.value = state.logBentos || 'log2';
+      logSel.addEventListener('change', () => { state.logBentos = logSel.value; saveState(); renderAll(); });
+      document.getElementById('exportDbBtn').addEventListener('click', () => {
+        const csv = ['Jenis;Kelas;Genus;Habitat', ...state.genusDb.map(g => [g.Jenis, g.Kelas, g.Genus, g.Habitat || ''].join(';'))].join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+        a.download = 'database_genus.csv';
+        a.click();
+      });
+
+      document.addEventListener('keydown', jumpByInitial, true);
+      document.addEventListener('wheel', e => {
+        const t = document.activeElement;
+        if (t && t.type === 'number' && e.target === t) t.blur();
+      }, { passive: true });
+
       // Quick Add Genus Autocomplete
       const qInp = document.getElementById('quickGenusSearch');
       const qDD = document.getElementById('quickAutocomplete');
@@ -1731,13 +1879,17 @@
       qInp.addEventListener('input', () => {
         selectedQuick = null;
         const q = qInp.value.trim().toLowerCase();
-        const matches = state.genusDb.filter(g => g.Jenis === state.kategori && (!q || g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q))).slice(0, 30);
+        const have = new Set((state.activeRows[state.kategori] || []).map(r => r.genus.toLowerCase()));
+        const inTable = g => have.has(g.Genus.toLowerCase());
+        const matches = state.genusDb.filter(g => g.Jenis === state.kategori && inHabitat(g, document.getElementById('quickHabitat').value) && (!q || g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q)))
+          .sort((a, b) => inTable(b) - inTable(a) || b.Genus.toLowerCase().startsWith(q) - a.Genus.toLowerCase().startsWith(q) || a.Genus.localeCompare(b.Genus))
+          .slice(0, 80);
         if (matches.length === 0) {
           qDD.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">Tidak ditemukan di database. Tambahkan di tab <b>Database &amp; Referensi Taksonomi</b>.</div>`;
         } else {
           qDD.innerHTML = matches.map(m => `
             <div data-g="${escapeHtml(m.Genus)}" data-k="${escapeHtml(m.Kelas)}" class="autocomplete-item cursor-pointer px-3 py-2 flex items-center justify-between text-xs">
-              <span class="font-medium">${formatScientificHtml(m.Genus)}</span>
+              <span class="font-medium">${formatScientificHtml(m.Genus)}${inTable(m) ? ' <b class="text-emeraldlab-600">✓ di tabel</b>' : ''}</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${escapeHtml(m.Kelas)}</span>
             </div>
           `).join('');
@@ -1753,6 +1905,15 @@
         qDD.classList.remove('hidden');
       });
       qInp.addEventListener('blur', () => setTimeout(() => qDD.classList.add('hidden'), 150));
+      qInp.addEventListener('focus', () => qInp.dispatchEvent(new Event('input')));
+      qInp.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const first = qDD.querySelector('.autocomplete-item');
+        if (!selectedQuick && qInp.value.trim() && first) selectedQuick = { kelas: first.dataset.k, genus: first.dataset.g };
+        document.getElementById('quickAddGenusBtn').click();
+        qDD.classList.add('hidden');
+      });
       document.getElementById('quickAddGenusBtn').addEventListener('click', () => {
         if (!selectedQuick && qInp.value.trim()) {
           const ex = state.genusDb.find(g => g.Jenis === state.kategori && g.Genus.toLowerCase() === qInp.value.trim().toLowerCase());
@@ -1782,6 +1943,7 @@
           XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Zooplankton', true)), 'ni hit zoo');
           if ((state.activeRows.Bentos || []).length > 0) {
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildHitAOA('Bentos')), 'Bentos hit');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Bentos', true)), 'ni hit bentos');
           }
           const safeKode = (state.kodeSampel || 'Plankton').replace(/[^a-zA-Z0-9_-]/g, '_');
           XLSX.writeFile(wb, `Hitung_Data_Plankton_${safeKode}.xlsx`);
@@ -1831,7 +1993,8 @@
         const set = new Set(state.genusDb.map(g => `${g.Jenis}||${g.Genus.toLowerCase()}`));
         let added = 0;
         for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          const sep = lines[0].includes(';') ? ';' : ',';
+          const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, '').trim());
           if (cols.length < 3 || !cols[2]) continue;
           const j = normalizeJenis(cols[0]);
           const k = `${j}||${cols[2].toLowerCase()}`;
@@ -1840,8 +2003,10 @@
             state.genusDb.push({
               Jenis: j,
               Kelas: (cols[1] || 'TIDAK DIKETAHUI').toUpperCase(),
-              Genus: cols[2]
+              Genus: cols[2],
+              Habitat: (cols[3] || '').toUpperCase().replace(/[^LPT]/g, '')
             });
+            state.deletedGenera = (state.deletedGenera || []).filter(x => x !== `${j}||${cols[2].toLowerCase()}`);
             added++;
           }
         }
@@ -1959,6 +2124,7 @@
           try {
             const p = JSON.parse(ev.target.result);
             state = { ...state, ...p };
+            upgradeState();
             saveState(); renderAll();
             showToast('Backup JSON berhasil dipulihkan!');
           } catch (err) { showToast('File JSON tidak valid.', 'error'); }
@@ -1985,7 +2151,7 @@
       });
 
       // Registrasi Service Worker untuk PWA / APK (PWABuilder)
-      if ('serviceWorker' in navigator) {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
           console.warn('Service Worker gagal didaftarkan:', err);
         });
