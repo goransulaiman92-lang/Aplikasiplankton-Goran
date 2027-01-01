@@ -56,7 +56,6 @@
       border-radius: 1rem;
       box-shadow: 0 4px 18px -6px rgba(11, 79, 108, 0.08), 0 1px 2px rgba(15, 23, 42, 0.03);
     }
-    /* Excel-style Matrix Grid */
     .excel-matrix {
       border-collapse: separate;
       border-spacing: 0;
@@ -85,7 +84,6 @@
       left: 0;
       z-index: 10;
     }
-    /* Sticky header tabel agar ORGANISME, Kode Lab, dan nomor substasiun terkunci saat scroll */
     .excel-matrix thead tr:nth-child(1) th {
       position: sticky;
       top: 0;
@@ -125,7 +123,6 @@
       font-weight: 700;
       color: #064E3B;
     }
-    /* Sorot seluruh baris (termasuk nama genus) saat kursor diarahkan (hover) atau sedang aktif (focus-within) */
     #matrixTbody tr.genus-row:hover td,
     #matrixTbody tr.genus-row:hover td.sticky-col {
       background-color: #E0F2FE !important;
@@ -184,7 +181,6 @@
     .row-highlight-anim td {
       animation: rowHighlight 1.8s ease-out forwards;
     }
-    /* kursor input: kontras tinggi */
     #matrixTbody tr.genus-row:focus-within td, #matrixTbody tr.genus-row:focus-within td.sticky-col { background: #FEF08A !important; animation: none; }
     #matrixTbody tr.genus-row:focus-within td.sticky-col { box-shadow: inset 7px 0 0 #EA580C; color: #111827 !important; font-weight: 800; }
     .excel-matrix .excel-cell-input:focus {
@@ -262,7 +258,6 @@
           </button>
         </nav>
 
-        <!-- Sticky Quick Add Genus Bar (selalu terlihat saat scroll) -->
         <div id="stickyAddGenusBar" class="flex items-center gap-2 w-full max-w-xl">
           <select id="quickHabitat" aria-label="Habitat" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
             <option value="">Semua</option><option value="L">Laut</option><option value="P">Payau</option><option value="T">Tawar</option>
@@ -287,12 +282,8 @@
   <!-- MAIN CONTENT -->
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
 
-    <!-- ===================================================== -->
-    <!-- VIEW 1: INPUT MATRIKS (EXCEL-STYLE)                   -->
-    <!-- ===================================================== -->
+    <!-- VIEW 1: INPUT MATRIKS -->
     <div id="viewMatrix" class="main-view space-y-4">
-
-      <!-- Toolbar: Kode Sampel, Kategori, Display Toggle, Add Subcode -->
       <div class="lab-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
@@ -315,7 +306,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Display Mode Toggle -->
           <div class="flex items-center bg-surface p-1 rounded-lg border border-slate-200">
             <button type="button" id="modeCacahanBtn" class="px-3 py-1.5 rounded-md text-xs font-bold transition bg-emeraldlab-600 text-white shadow-sm">
               Input Cacahan (n)
@@ -339,7 +329,6 @@
         </div>
       </div>
 
-      <!-- Compact Per-Subcode Parameter Drawer -->
       <div id="paramsDrawer" class="hidden lab-card p-4 space-y-3 bg-white">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -347,7 +336,7 @@
               Parameter Per Subkode (<span id="paramDrawerCat">Fitoplankton</span>)
             </h3>
             <p id="paramDrawerHint" class="text-[11px] text-slate-500">
-              Rumus Strip SRC: No/mL = (C × 1000) / (L × D × W × S) · Kelimpahan = ROUND_HALF_UP(No/mL × (Vt / Vd) × fp)
+              Rumus Strip/Sensus SRC: No/mL = (C × 1000) / (L × D × W × S) · Kelimpahan = ROUND_HALF_UP(No/mL × (Vt / Vd) × fp)
             </p>
           </div>
           <button type="button" id="closeParamsBtn" class="text-xs font-semibold text-slate-400 hover:text-slate-700">Tutup ✕</button>
@@ -355,7 +344,6 @@
         <div id="paramsDrawerBody" class="overflow-x-auto rounded-lg border border-slate-200"></div>
       </div>
 
-      <!-- Recent Genus Chips -->
       <div class="lab-card px-3.5 py-2.5 flex flex-wrap items-center gap-1.5">
         <span class="text-[11px] font-bold text-ocean-800 mr-1">⚡ Genus Sebelumnya:</span>
         <div id="recentGenusChips" class="flex flex-wrap items-center gap-1.5">
@@ -363,7 +351,6 @@
         </div>
       </div>
 
-      <!-- EXCEL-STYLE MATRIX TABLE -->
       <div class="lab-card overflow-hidden">
         <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-210px)]">
           <table class="excel-matrix text-xs">
@@ -379,9 +366,7 @@
       </div>
     </div>
 
-    <!-- ===================================================== -->
-    <!-- VIEW 2: REKAP & INDEKS EKOLOGI                        -->
-    <!-- ===================================================== -->
+    <!-- VIEW 2: REKAP & INDEKS EKOLOGI -->
     <div id="viewRekap" class="main-view hidden space-y-5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="lab-card p-4">
@@ -435,12 +420,8 @@
       </div>
     </div>
 
-    <!-- ===================================================== -->
-    <!-- VIEW 3: DATABASE GENUS & REFERENSI TAKSONOMI RESMI    -->
-    <!-- ===================================================== -->
+    <!-- VIEW 3: DATABASE GENUS -->
     <div id="viewDatabase" class="main-view hidden space-y-5">
-
-      <!-- Official Taxonomy Reference Hub -->
       <div class="lab-card p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -491,7 +472,6 @@
 
           <hr class="border-slate-200" />
 
-          <!-- Multi-Source Verification Box -->
           <div class="space-y-2.5">
             <h3 class="font-display text-sm font-bold text-ocean-900">Cek Taksonomi (WoRMS &amp; GBIF API + Tautan Cepat)</h3>
             <div class="flex gap-2">
@@ -521,7 +501,7 @@
               <input id="manualKelas" type="text" required placeholder="KELAS / FILUM"
                 class="px-3 py-2 rounded-lg border border-slate-300 text-xs uppercase" />
             </div>
-            <input id="manualGenus" type="text" required placeholder="Nama genus (mis: Actinocylus sp.)"
+            <input id="manualGenus" type="text" required placeholder="Nama genus (mis: Actinocyclus sp.)"
               class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
             <button type="submit" class="w-full py-2.5 rounded-lg bg-emeraldlab-600 hover:bg-emeraldlab-700 text-white text-xs font-bold transition">
               💾 Simpan Genus
@@ -559,9 +539,7 @@
       </div>
     </div>
 
-    <!-- ===================================================== -->
-    <!-- VIEW 4: EXPORT EXCEL                                  -->
-    <!-- ===================================================== -->
+    <!-- VIEW 4: EXPORT EXCEL -->
     <div id="viewExport" class="main-view hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="lab-card p-6 flex flex-col justify-between space-y-4">
@@ -569,7 +547,7 @@
             <span class="inline-block px-2.5 py-1 rounded-full bg-emeraldlab-50 text-emeraldlab-700 text-[11px] font-bold">File Perhitungan Lengkap</span>
             <h2 class="font-display text-lg font-extrabold text-ocean-900">Hitung_Data_Plankton.xlsx</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
-              Berisi parameter perhitungan per subkode, data cacahan, kolom <code>pilnpi</code> &amp; <code>pi²</code>, serta ringkasan indeks ekologi:
+              Berisi parameter perhitungan per subkode, data cacahan, kolom <code>pilnpi</code> &amp; <code>pi²</code> dengan rumus Excel asli, serta nama ilmiah sesuai kaidah (<em>Genus</em> sp.):
             </p>
             <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside pt-1">
               <li><b>Fito hit</b> &amp; <b>ni hit fito</b></li>
@@ -587,7 +565,7 @@
             <span class="inline-block px-2.5 py-1 rounded-full bg-ocean-50 text-ocean-800 text-[11px] font-bold">File Laporan Bersih</span>
             <h2 class="font-display text-lg font-extrabold text-ocean-900">Hasil_Data_Plankton.xlsx</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
-              Format matriks bersih (<code>ORGANISME</code> | <code>Kode Lab</code>) tanpa angka di belakang koma (<code>ROUND_HALF_UP</code>):
+              Format matriks bersih (<code>ORGANISME</code> | <code>Kode Lab</code>) lengkap dengan rumus pembulatan, indeks ekologi, dan penulisan nama ilmiah sesuai kaidah:
             </p>
             <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside pt-1">
               <li><b>Fito</b> (sel/m³)</li>
@@ -635,26 +613,18 @@
       <p class="text-xs text-slate-600">Yakin ingin mereset <b>Kode Sampel</b>, <b>Kode Lab (Subkode)</b>, <b>baris Genus</b>, dan semua <b>angka cacahan</b> di tabel matriks? Database genus Anda tetap tersimpan aman.</p>
       <div class="flex justify-end gap-2">
         <button id="cancelClearBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600">Batal</button>
-        <button id="confirmClearBtn" type="button" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Ya, Reset Semua</button>
+        <button id="confirmClearBtn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Ya, Reset Semua</button>
       </div>
     </div>
   </div>
 
   <div id="jumpHint" class="hidden fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl bg-ocean-900 text-white text-sm font-bold shadow-xl"></div>
-
-  <!-- TOAST -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
     // ========================================================
     // 1. BUILT-IN VERIFIED DATABASE
-    //    Rujukan: WoRMS, AlgaeBase, GBIF/CoL, NCBI, Plankton*Net
-    //    Fitoplankton: dikelompokkan berdasarkan KELAS
-    //    Zooplankton : dikelompokkan berdasarkan FILUM
-    //    Bentos      : dikelompokkan berdasarkan KELAS
     // ========================================================
-    // [Jenis, Kelas/Filum, Habitat (L=laut, P=payau, T=tawar; kosong=belum diisi), genus]
-    // nama tanpa awalan "=" otomatis diberi " sp."
     const DEFAULT_GENUS_DB = [
       ["Bentos", "ANTHOZOA", "", "Hormathia"],
       ["Bentos", "ASTEROIDEA", "L", "Astropecten|Culcita|Linckia|Protoreaster"],
@@ -809,13 +779,12 @@
     ].flatMap(([Jenis, Kelas, Habitat, list]) => list.split('|').map(n => ({ Jenis, Kelas, Habitat, Genus: n.startsWith('=') ? n.slice(1) : `${n} sp.` })));
 
     const DEFAULT_SUBCODES = ['2884', '3763', '3764', '3765', '3766', '3767', '3768'];
-
     const STORAGE_KEY = 'kalkulator_plankton_goran_v2';
 
     let state = {
       kodeSampel: 'Desember 2026',
       kategori: 'Fitoplankton',
-      displayMode: 'cacahan', // 'cacahan' | 'kelimpahan'
+      displayMode: 'cacahan',
       subcodes: [...DEFAULT_SUBCODES],
       activeRows: {
         Fitoplankton: [
@@ -847,7 +816,7 @@
       },
       counts: {},
       params: {},
-      lockedSubcodes: {}, // { '2884': true } -> menyimpan status kunci per subkode
+      lockedSubcodes: {},
       genusDb: [...DEFAULT_GENUS_DB],
       recentGenera: [],
     };
@@ -871,16 +840,47 @@
         .replace(/"/g, '&quot;');
     }
 
+    // Format tampilan HTML di tabel web
     function formatScientificHtml(name) {
       const clean = String(name || '').trim();
       const lower = clean.toLowerCase();
-      if (lower.startsWith('larva') || lower.startsWith('nauplius')) return escapeHtml(clean);
+      if (lower.startsWith('larva') || lower.startsWith('nauplius') || lower.startsWith('telur') || lower.startsWith('sub ') || lower.startsWith('class ') || lower.startsWith('f. ') || lower.startsWith('worm')) {
+        return escapeHtml(clean);
+      }
       const m = clean.match(/^([A-Za-z\-]+)(\s+.*)?$/);
       if (m) {
         const genus = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
         return `<em>${escapeHtml(genus)}</em>${escapeHtml(m[2] || '')}`;
       }
       return escapeHtml(clean);
+    }
+
+    // Format sel Excel sesuai kaidah ilmiah (Genus kapital & italic, "sp." tegak)
+    function makeScientificExcelCell(name) {
+      const clean = String(name || '').trim();
+      const lower = clean.toLowerCase();
+      if (
+        lower.startsWith('larva') ||
+        lower.startsWith('nauplius') ||
+        lower.startsWith('telur') ||
+        lower.startsWith('sub ') ||
+        lower.startsWith('class ') ||
+        lower.startsWith('f. ') ||
+        lower.startsWith('worm')
+      ) {
+        return { t: 's', v: clean };
+      }
+      const m = clean.match(/^([A-Za-z\-]+)(\s+.*)?$/);
+      if (m) {
+        const genus = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+        const rest = m[2] || '';
+        const fullText = `${genus}${rest}`;
+        // Menggunakan SheetJS rich text (r) agar Genus dicetak miring & "sp." tetap tegak
+        const r = [{ t: genus, s: { i: true } }];
+        if (rest) r.push({ t: rest, s: { i: false } });
+        return { t: 's', v: fullText, r };
+      }
+      return { t: 's', v: clean };
     }
 
     function normalizeJenis(raw) {
@@ -908,19 +908,24 @@
       return state.params[k];
     }
 
+    // PERBAIKAN: Baik Strip SRC maupun Sensus SRC menggunakan pembagi volume (L × D × W × S) / 1000
     function calcFaktor(jenis, subcode) {
       const p = getParams(jenis, subcode);
       if (jenis === 'Bentos') {
         const area = (Number(p.A) || 0.05) * (Number(p.u) || 1);
         return area > 0 ? 1.0 / area : 0;
       }
-      if (p.metode === 'Sensus SRC') {
-        const vd = Number(p.Vd) || 0.05;
-        return vd > 0 ? ((Number(p.Vt) || 50) / vd) * (Number(p.fp) || 1) : 0;
-      }
-      const volObs = ((Number(p.L) || 20) * (Number(p.D) || 1) * (Number(p.W) || 1) * (Number(p.S) || 1)) / 1000.0;
-      const denom = volObs * (Number(p.Vd) || 0.05);
-      return denom > 0 ? ((Number(p.Vt) || 50) / denom) * (Number(p.fp) || 1) : 0;
+      const L = Number(p.L) || 20;
+      const D = Number(p.D) || 1;
+      const W = Number(p.W) || 1;
+      const S = Number(p.S) || (p.metode === 'Sensus SRC' ? 100 : 15);
+      const Vd = Number(p.Vd) || 0.05;
+      const Vt = Number(p.Vt) || 50;
+      const fp = Number(p.fp) || 1;
+
+      const volObs = (L * D * W * S) / 1000.0;
+      const denom = volObs * Vd;
+      return denom > 0 ? (Vt / denom) * fp : 0;
     }
 
     function getSatuan(jenis) {
@@ -975,7 +980,7 @@
     }
 
     // ========================================================
-    // 3. RENDER MATRIX TABLE (EXCEL-STYLE)
+    // 3. RENDER MATRIX TABLE
     // ========================================================
     function renderMatrix() {
       const jenis = state.kategori;
@@ -1073,38 +1078,7 @@
       });
       tbody.innerHTML = bodyHtml || `<tr><td colspan="${subcodes.length + 1}" class="px-4 py-8 text-center text-slate-400">Belum ada baris genus. Tambahkan lewat kotak pencarian di atas.</td></tr>`;
 
-      const idxPerSc = subcodes.map(sc => {
-        const f = calcFaktor(jenis, sc);
-        const abundList = rows.map(r => {
-          const n = Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0);
-          return n > 0 ? roundHalfUp(n * f) : 0;
-        });
-        return calcIndices(abundList, jenis);
-      });
-
-      const tfoot = document.getElementById('matrixTfoot');
-      tfoot.innerHTML = `
-        <tr class="bg-slate-50 font-bold text-ocean-900">
-          <td class="sticky-col bg-slate-50 px-3 py-1.5">Jumlah Taksa (S)</td>
-          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${fmtDot(x.S)}</td>`).join('')}
-        </tr>
-        <tr class="bg-emeraldlab-50 font-extrabold text-emeraldlab-700">
-          <td class="sticky-col bg-emeraldlab-50 px-3 py-1.5">Total Kelimpahan (${satuan})</td>
-          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${fmtDot(x.N)}</td>`).join('')}
-        </tr>
-        <tr class="bg-slate-50 font-semibold text-slate-700">
-          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Keragaman (H')</td>
-          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.H.toFixed(4)}</td>`).join('')}
-        </tr>
-        <tr class="bg-slate-50 font-semibold text-slate-700">
-          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Keseragaman (E)</td>
-          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.E.toFixed(4)}</td>`).join('')}
-        </tr>
-        <tr class="bg-slate-50 font-semibold text-slate-700 border-b-2 border-ocean-800">
-          <td class="sticky-col bg-slate-50 px-3 py-1.5">Indeks Dominansi (C)</td>
-          ${idxPerSc.map(x => `<td class="px-2.5 py-1.5 text-right font-mono">${x.C.toFixed(4)}</td>`).join('')}
-        </tr>
-      `;
+      updateSummaryOnly();
 
       thead.querySelectorAll('.lock-sc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1135,7 +1109,6 @@
         });
       });
 
-      // Hapus baris genus beserta seluruh angka cacahannya di semua subkode
       tbody.querySelectorAll('.del-row-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const kelas = btn.dataset.delRowKelas;
@@ -1145,7 +1118,6 @@
               r => !(r.kelas === kelas && r.genus === genus)
             );
           }
-          // Bersihkan angka cacahan terkait agar tidak muncul lagi bila ditambahkan ulang
           const prefix = `${jenis}||${kelas}||${genus}||`;
           Object.keys(state.counts).forEach(k => {
             if (k.startsWith(prefix)) delete state.counts[k];
@@ -1156,7 +1128,6 @@
         });
       });
 
-      // Auto-save angka cacahan & navigasi keyboard Excel-style
       tbody.querySelectorAll('input.excel-cell-input').forEach(inp => {
         inp.addEventListener('input', () => {
           inp.value = inp.value.replace(/\D/g, '');
@@ -1169,7 +1140,6 @@
           renderRekap();
         });
 
-        // Navigasi keyboard Excel-style: Enter, ArrowDown, ArrowUp, ArrowLeft, ArrowRight, PageDown, PageUp
         inp.addEventListener('focus', () => { lastSc = inp.dataset.ckey.split('||').pop(); });
         inp.addEventListener('keydown', (e) => {
           const td = inp.closest('td');
@@ -1181,12 +1151,11 @@
             targetInp.focus({ preventScroll: true });
             targetInp.select();
 
-            // Paksa scroll pada wadah tabel (.overflow-y-auto) agar selalu mengikuti kursor
             const scrollContainer = targetInp.closest('.overflow-y-auto');
             if (scrollContainer) {
               const cRect = scrollContainer.getBoundingClientRect();
               const tRect = targetInp.getBoundingClientRect();
-              const stickyHeaderHeight = 76; // 2 baris header (36px + 36px) + border
+              const stickyHeaderHeight = 76;
               const bottomPadding = 24;
 
               if (tRect.top < cRect.top + stickyHeaderHeight) {
@@ -1195,7 +1164,6 @@
                 scrollContainer.scrollTop += (tRect.bottom - (cRect.bottom - bottomPadding));
               }
 
-              // Scroll horizontal jika sel keluar ke kanan/kiri
               const stickyCol = targetInp.closest('tr')?.querySelector('td.sticky-col');
               const stickyColWidth = stickyCol ? stickyCol.getBoundingClientRect().width + 8 : 160;
               if (tRect.left < cRect.left + stickyColWidth) {
@@ -1263,7 +1231,6 @@
 
     function clearTyped() { typed = ''; showJumpHint(''); }
 
-    // Ketik inisial genus saat kursor di tabel: pindah ke barisnya, kolom tetap
     function jumpByInitial(e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.getElementById('viewMatrix').classList.contains('hidden')) return;
@@ -1290,7 +1257,6 @@
       rows.forEach(r => r.removeAttribute('data-match'));
       if (!typed) return showJumpHint('');
 
-      // huruf sama ditekan berulang = pindah ke genus berikutnya dengan huruf itu
       const repeat = typed.length > 1 && [...typed].every(c => c === typed[0]);
       let found = rows.filter(r => r.dataset.name.startsWith(typed));
       let cycling = false;
@@ -1308,13 +1274,11 @@
     }
 
     function focusGenusRow(jenis, kelas, genus) {
-      // Pastikan mode tampilan adalah Input Cacahan agar sel input tersedia
       if (state.displayMode !== 'cacahan') {
         state.displayMode = 'cacahan';
         syncControlStates();
         renderMatrix();
       }
-      // Cari subkode pertama yang tidak terkunci (atau subkode pertama jika semua terkunci)
       const targetSc = (state.subcodes.includes(lastSc) && !state.lockedSubcodes[lastSc]) ? lastSc
         : state.subcodes.find(sc => !state.lockedSubcodes[sc]) || state.subcodes[0];
       if (!targetSc) return;
@@ -1326,7 +1290,7 @@
           if (row) {
             row.scrollIntoView({ behavior: 'smooth', block: 'center' });
             row.classList.remove('row-highlight-anim');
-            void row.offsetWidth; // trigger reflow
+            void row.offsetWidth;
             row.classList.add('row-highlight-anim');
           }
           if (!inp.disabled) {
@@ -1373,7 +1337,6 @@
 
     const dbKey = g => `${g.Jenis}||${g.Genus.toLowerCase()}`;
 
-    // Genus bawaan baru ikut masuk walau pengguna sudah punya data tersimpan
     function upgradeState() {
       const fix = g => g === 'Actinocylus sp.' ? 'Actinocyclus sp.' : g;
       Object.values(state.activeRows).forEach(rows => rows.forEach(r => { r.genus = fix(r.genus); }));
@@ -1458,9 +1421,6 @@
       });
     }
 
-    // ========================================================
-    // 6. REKAP & DATABASE RENDERING
-    // ========================================================
     function renderRekap() {
       const fC = document.getElementById('filterCatRekap').value;
       const cats = fC === 'ALL' ? ['Fitoplankton', 'Zooplankton', 'Bentos'] : [fC];
@@ -1593,7 +1553,7 @@
       if (hintEl) {
         hintEl.textContent = jenis === 'Bentos'
           ? 'Rumus Bentos: Kelimpahan (ind/m²) = ROUND_HALF_UP(n / (A × u))'
-          : 'Rumus Strip SRC: No/mL = (C × 1000) / (L × D × W × S) · Kelimpahan = ROUND_HALF_UP(No/mL × (Vt / Vd) × fp)';
+          : 'Rumus Strip/Sensus SRC: No/mL = (C × 1000) / (L × D × W × S) · Kelimpahan = ROUND_HALF_UP(No/mL × (Vt / Vd) × fp)';
       }
 
       const subcodes = state.subcodes;
@@ -1691,492 +1651,171 @@
     }
 
     // ========================================================
-    // 7. EXCEL EXPORT (SheetJS)
+    // 7. EXCEL EXPORT (SheetJS) DENGAN RUMUS ASLI & NAMA ILMIAH
     // ========================================================
-    function buildHitAOA(jenis) {
+    function colLetter(colIdx) {
+      let temp, letter = '';
+      let c = colIdx + 1;
+      while (c > 0) {
+        temp = (c - 1) % 26;
+        letter = String.fromCharCode(temp + 65) + letter;
+        c = (c - temp - 1) / 26;
+      }
+      return letter;
+    }
+
+    function buildHitWorksheet(jenis) {
       const subcodes = state.subcodes;
       const rows = state.activeRows[jenis] || [];
       const aoa = jenis === 'Bentos'
         ? [
             ['Kelimpahan Bentos (ind/m2)', '', 'N = n / (A x u)'],
-            ['A (m2)', '', '=', ...subcodes.map(sc => getParams('Bentos', sc).A)],
-            ['u (ulangan)', '', '=', ...subcodes.map(sc => getParams('Bentos', sc).u)],
+            ['A (m2)', '', '=', ...subcodes.map(sc => Number(getParams('Bentos', sc).A))],
+            ['u (ulangan)', '', '=', ...subcodes.map(sc => Number(getParams('Bentos', sc).u))],
+            ['Faktor Pengali', '', '=', ...subcodes.map((_, i) => {
+              const col = colLetter(i + 3);
+              return { f: `1/(${col}2*${col}3)` };
+            })],
             [],
-            ['ORGANISME', ...subcodes],
+            ['ORGANISME', '', '', ...subcodes],
           ]
         : [
             ['No/mL', '', '= (C x 1000 mm3)/(L x D x W x S)'],
-            ['L (mm)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).L)],
-            ['D (mm)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).D)],
-            ['W (mm)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).W)],
-            ['S (Strip)', '', '=', ...subcodes.map(sc => getParams(jenis, sc).S)],
-            ['Vd', '', '=', ...subcodes.map(sc => getParams(jenis, sc).Vd)],
-            ['Vt', '', '=', ...subcodes.map(sc => getParams(jenis, sc).Vt)],
-            ['fp', '', '=', ...subcodes.map(sc => getParams(jenis, sc).fp)],
+            ['L (mm)', '', '=', ...subcodes.map(sc => Number(getParams(jenis, sc).L))],
+            ['D (mm)', '', '=', ...subcodes.map(sc => Number(getParams(jenis, sc).D))],
+            ['W (mm)', '', '=', ...subcodes.map(sc => Number(getParams(jenis, sc).W))],
+            ['S (Strip)', '', '=', ...subcodes.map(sc => Number(getParams(jenis, sc).S))],
+            ['Vd (mL)', '', '=', ...subcodes.map(sc => Number(getParams(jenis, sc).Vd))],
+            ['Vt (mL)', '', '=', ...subcodes.map(sc => Number(getParams(jenis, sc).Vt))],
+            ['fp', '', '=', ...subcodes.map(sc => Number(getParams(jenis, sc).fp))],
+            ['Faktor Pengali', '', '=', ...subcodes.map((_, i) => {
+              const col = colLetter(i + 3);
+              return { f: `(1000/(${col}2*${col}3*${col}4*${col}5))*(${col}7/${col}6)*${col}8` };
+            })],
             [],
-            ['ORGANISME', ...subcodes],
+            ['ORGANISME', '', '', ...subcodes],
           ];
+
       const classMap = {};
       rows.forEach(r => { if (!classMap[r.kelas]) classMap[r.kelas] = []; classMap[r.kelas].push(r.genus); });
       Object.keys(classMap).sort().forEach(kelas => {
         aoa.push([kelas]);
         classMap[kelas].sort().forEach(genus => {
-          aoa.push([genus, ...subcodes.map(sc => Number(state.counts[countKey(jenis, kelas, genus, sc)] || 0))]);
+          aoa.push([makeScientificExcelCell(genus), '', '', ...subcodes.map(sc => Number(state.counts[countKey(jenis, kelas, genus, sc)] || 0))]);
         });
       });
-      return aoa;
+
+      return XLSX.utils.aoa_to_sheet(aoa);
     }
 
-    function buildNiAOA(jenis, includeCalc) {
+    function buildNiWorksheet(jenis, includeCalc) {
       const subcodes = state.subcodes;
       const rows = state.activeRows[jenis] || [];
       const satuan = getSatuan(jenis);
+      const isBentos = jenis === 'Bentos';
+      const hitSheetName = jenis === 'Fitoplankton' ? 'Fito hit' : jenis === 'Zooplankton' ? 'Zoo hit' : 'Bentos hit';
+
       const header = ['ORGANISME', ...subcodes];
       if (includeCalc) header.push('', ...subcodes.map(s => `pilnpi ${s}`), '', ...subcodes.map(s => `pi2 ${s}`));
+
       const aoa = [
         ['HASIL ANALISIS LABORATORIUM'],
         ['Kode', `: ${state.kodeSampel}`],
+        ['Rumus', isBentos ? 'N = n / (A × u)' : 'No/mL = (C × 1000) / (L × D × W × S) ; Kelimpahan = ROUND(No/mL × (Vt / Vd) × fp, 0)'],
         [],
         [`Kelimpahan ${jenis} (${satuan})`],
         header,
       ];
-      const totals = subcodes.map(sc => {
-        const f = calcFaktor(jenis, sc);
-        return rows.reduce((sum, r) => sum + roundHalfUp(Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0) * f), 0);
-      });
+
+      const startDataRow = aoa.length + 1;
+      const hitStartRow = isBentos ? 7 : 12;
+      let hitRowOffset = 0;
+
       const classMap = {};
       rows.forEach(r => { if (!classMap[r.kelas]) classMap[r.kelas] = []; classMap[r.kelas].push(r.genus); });
+
+      const dataRowIndices = [];
       Object.keys(classMap).sort().forEach(kelas => {
         aoa.push([kelas]);
+        hitRowOffset++;
         classMap[kelas].sort().forEach(genus => {
-          const vals = [], piln = [], pi2 = [];
-          subcodes.forEach((sc, i) => {
-            const f = calcFaktor(jenis, sc);
-            const v = roundHalfUp(Number(state.counts[countKey(jenis, kelas, genus, sc)] || 0) * f);
-            vals.push(v);
+          const excelRow = aoa.length + 1;
+          const hitRow = hitStartRow + hitRowOffset;
+          dataRowIndices.push(excelRow);
+
+          const vals = subcodes.map((sc, i) => {
+            const hitCol = colLetter(i + 3);
+            const faktorRow = isBentos ? 4 : 9;
             if (includeCalc) {
-              const p = (totals[i] > 0 && v > 0) ? v / totals[i] : 0;
-              piln.push(p > 0 ? Number((-p * logFn(jenis)(p)).toFixed(6)) : 0);
-              pi2.push(p > 0 ? Number((p * p).toFixed(6)) : 0);
+              return { f: `ROUND('${hitSheetName}'!${hitCol}${hitRow}*'${hitSheetName}'!$${hitCol}$${faktorRow},0)` };
             }
+            const n = Number(state.counts[countKey(jenis, kelas, genus, sc)] || 0);
+            const f = calcFaktor(jenis, sc);
+            return { f: `ROUND(${n}*${f.toFixed(6)},0)` };
           });
-          const row = [genus, ...vals];
-          if (includeCalc) row.push('', ...piln, '', ...pi2);
+
+          const row = [makeScientificExcelCell(genus), ...vals];
+          if (includeCalc) {
+            row.push('', ...subcodes.map(() => ({ t: 'n', v: 0 })));
+            row.push('', ...subcodes.map(() => ({ t: 'n', v: 0 })));
+          }
           aoa.push(row);
+          hitRowOffset++;
         });
       });
-      const idxs = subcodes.map(sc => {
-        const f = calcFaktor(jenis, sc);
-        return calcIndices(rows.map(r => roundHalfUp(Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0) * f)), jenis);
-      });
+
+      const endDataRow = aoa.length;
+      const sumRowExcel = endDataRow + 3;
+
+      if (includeCalc) {
+        dataRowIndices.forEach(rIdx => {
+          const arrIdx = rIdx - 1;
+          subcodes.forEach((_, i) => {
+            const col = colLetter(i + 1);
+            const pExpr = `${col}${rIdx}/${col}$${sumRowExcel}`;
+            const pilnCell = (jenis === 'Bentos' && state.logBentos !== 'ln')
+              ? { f: `IF(${col}${rIdx}>0,-(${pExpr})*LOG(${pExpr},2),0)` }
+              : { f: `IF(${col}${rIdx}>0,-(${pExpr})*LN(${pExpr}),0)` };
+            const pi2Cell = { f: `IF(${col}${rIdx}>0,(${pExpr})^2,0)` };
+            aoa[arrIdx][1 + subcodes.length + 1 + i] = pilnCell;
+            aoa[arrIdx][1 + subcodes.length + 1 + subcodes.length + 1 + i] = pi2Cell;
+          });
+        });
+      }
+
       aoa.push([]);
-      aoa.push(['Jumlah Taksa', ...idxs.map(x => x.S)]);
-      aoa.push([`Kelimpahan (${satuan})`, ...idxs.map(x => x.N)]);
-      aoa.push(["Indeks Keragaman (H')", ...idxs.map(x => Number(x.H.toFixed(6)))]);
-      aoa.push(['Indeks Keseragaman (E)', ...idxs.map(x => Number(x.E.toFixed(6)))]);
-      aoa.push(['Indeks Dominansi (C)', ...idxs.map(x => Number(x.C.toFixed(6)))]);
-      return aoa;
-    }
-
-    // ========================================================
-    // 8. INIT & EVENT LISTENERS
-    // ========================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      syncControlStates();
-      renderAll();
-
-      // Main Tabs
-      document.querySelectorAll('.main-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.main-tab-btn').forEach(b => {
-            const act = b === btn;
-            b.classList.toggle('border-emeraldlab-600', act);
-            b.classList.toggle('text-ocean-900', act);
-            b.classList.toggle('font-bold', act);
-            b.classList.toggle('border-transparent', !act);
-            b.classList.toggle('text-slate-500', !act);
-          });
-          document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
-          document.getElementById(btn.dataset.mainTab).classList.remove('hidden');
-          const stickyBar = document.getElementById('stickyAddGenusBar');
-          if (stickyBar) stickyBar.classList.toggle('hidden', btn.dataset.mainTab !== 'viewMatrix');
+      aoa.push(['Jumlah Taksa', ...subcodes.map((_, i) => {
+        const col = colLetter(i + 1);
+        return { f: `COUNTIF(${col}${startDataRow}:${col}${endDataRow},">0")` };
+      })]);
+      aoa.push([`Kelimpahan (${satuan})`, ...subcodes.map((_, i) => {
+        const col = colLetter(i + 1);
+        return { f: `SUM(${col}${startDataRow}:${col}${endDataRow})` };
+      })]);
+      if (includeCalc) {
+        aoa.push(["Indeks Keragaman (H')", ...subcodes.map((_, i) => {
+          const pilnCol = colLetter(1 + subcodes.length + 1 + i);
+          return { f: `SUM(${pilnCol}${startDataRow}:${pilnCol}${endDataRow})` };
+        })]);
+        aoa.push(['Indeks Keseragaman (E)', ...subcodes.map((_, i) => {
+          const col = colLetter(i + 1);
+          const sRow = endDataRow + 2;
+          const hRow = endDataRow + 4;
+          const lnS = (jenis === 'Bentos' && state.logBentos !== 'ln') ? `LOG(${col}${sRow},2)` : `LN(${col}${sRow})`;
+          return { f: `IF(${col}${sRow}>1,${col}${hRow}/${lnS},0)` };
+        })]);
+        aoa.push(['Indeks Dominansi (C)', ...subcodes.map((_, i) => {
+          const pi2Col = colLetter(1 + subcodes.length + 1 + subcodes.length + 1 + i);
+          return { f: `SUM(${pi2Col}${startDataRow}:${pi2Col}${endDataRow})` };
+        })]);
+      } else {
+        const idxs = subcodes.map(sc => {
+          const f = calcFaktor(jenis, sc);
+          return calcIndices(rows.map(r => roundHalfUp(Number(state.counts[countKey(jenis, r.kelas, r.genus, sc)] || 0) * f)), jenis);
         });
-      });
-
-      // Category Toggle
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.kategori = btn.dataset.cat;
-          document.querySelectorAll('.cat-btn').forEach(b => {
-            const act = b === btn;
-            b.className = act
-              ? `cat-btn px-3 py-1.5 rounded-md text-xs font-bold transition text-white shadow-sm ${state.kategori === 'Bentos' ? 'bg-emeraldlab-600' : 'bg-ocean-800'}`
-              : 'cat-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:bg-white';
-          });
-          saveState();
-          renderAll();
-        });
-      });
-
-      // Kode Sampel
-      document.getElementById('inputKodeSampel').addEventListener('input', (e) => {
-        state.kodeSampel = e.target.value;
-        saveState();
-        renderMatrix();
-      });
-
-      // Display Mode Toggle
-      document.getElementById('modeCacahanBtn').addEventListener('click', () => {
-        state.displayMode = 'cacahan';
-        syncControlStates();
-        saveState();
-        renderMatrix();
-      });
-      document.getElementById('modeKelimpahanBtn').addEventListener('click', () => {
-        state.displayMode = 'kelimpahan';
-        syncControlStates();
-        saveState();
-        renderMatrix();
-      });
-
-      // Parameter Drawer
-      document.getElementById('toggleParamsBtn').addEventListener('click', () => document.getElementById('paramsDrawer').classList.toggle('hidden'));
-      document.getElementById('closeParamsBtn').addEventListener('click', () => document.getElementById('paramsDrawer').classList.add('hidden'));
-
-      // Add Subcode Modal
-      document.getElementById('openAddSubcodeBtn').addEventListener('click', () => {
-        document.getElementById('addSubcodeModal').classList.remove('hidden');
-        document.getElementById('newSubcodeInput').focus();
-      });
-      document.getElementById('cancelAddSubcodeBtn').addEventListener('click', () => document.getElementById('addSubcodeModal').classList.add('hidden'));
-      document.getElementById('confirmAddSubcodeBtn').addEventListener('click', () => {
-        const sc = document.getElementById('newSubcodeInput').value.trim();
-        if (!sc) return;
-        if (!state.subcodes.includes(sc)) {
-          state.subcodes = state.subcodes.filter(Boolean);
-          state.subcodes.push(sc);
-          saveState();
-          renderAll();
-          showToast(`Subkode ${sc} ditambahkan!`);
-        }
-        document.getElementById('newSubcodeInput').value = '';
-        document.getElementById('addSubcodeModal').classList.add('hidden');
-      });
-
-      document.getElementById('newSubcodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('confirmAddSubcodeBtn').click(); });
-      document.getElementById('dbHabitat').addEventListener('change', renderDatabaseTable);
-      const logSel = document.getElementById('logBentos');
-      logSel.value = state.logBentos || 'log2';
-      logSel.addEventListener('change', () => { state.logBentos = logSel.value; saveState(); renderAll(); });
-      document.getElementById('exportDbBtn').addEventListener('click', () => {
-        const csv = ['Jenis;Kelas;Genus;Habitat', ...state.genusDb.map(g => [g.Jenis, g.Kelas, g.Genus, g.Habitat || ''].join(';'))].join('\n');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
-        a.download = 'database_genus.csv';
-        a.click();
-      });
-
-      document.addEventListener('keydown', jumpByInitial, true);
-      // tandai kepala kolom stasiun yang sedang diisi
-      const clearCol = () => document.querySelectorAll('#matrixThead th.col-active').forEach(th => th.classList.remove('col-active'));
-      document.addEventListener('focusin', e => {
-        clearCol();
-        if (!e.target.classList.contains('excel-cell-input')) return;
-        const th = document.querySelectorAll('#matrixThead tr:nth-child(2) th')[e.target.closest('td').cellIndex - 1];
-        if (th) th.classList.add('col-active');
-      });
-      document.addEventListener('focusout', clearCol);
-      document.addEventListener('wheel', e => {
-        const t = document.activeElement;
-        if (t && t.type === 'number' && e.target === t) t.blur();
-      }, { passive: true });
-
-      // Quick Add Genus Autocomplete
-      const qInp = document.getElementById('quickGenusSearch');
-      const qDD = document.getElementById('quickAutocomplete');
-      let selectedQuick = null;
-      qInp.addEventListener('input', () => {
-        selectedQuick = null;
-        const q = qInp.value.trim().toLowerCase();
-        const have = new Set((state.activeRows[state.kategori] || []).map(r => r.genus.toLowerCase()));
-        const inTable = g => have.has(g.Genus.toLowerCase());
-        const matches = state.genusDb.filter(g => g.Jenis === state.kategori && inHabitat(g, document.getElementById('quickHabitat').value) && (!q || g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q)))
-          .sort((a, b) => inTable(b) - inTable(a) || b.Genus.toLowerCase().startsWith(q) - a.Genus.toLowerCase().startsWith(q) || a.Genus.localeCompare(b.Genus))
-          .slice(0, 80);
-        if (matches.length === 0) {
-          qDD.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">Tidak ditemukan di database. Tambahkan di tab <b>Database &amp; Referensi Taksonomi</b>.</div>`;
-        } else {
-          qDD.innerHTML = matches.map(m => `
-            <div data-g="${escapeHtml(m.Genus)}" data-k="${escapeHtml(m.Kelas)}" class="autocomplete-item cursor-pointer px-3 py-2 flex items-center justify-between text-xs">
-              <span class="font-medium">${formatScientificHtml(m.Genus)}${inTable(m) ? ' <b class="text-emeraldlab-600">✓ di tabel</b>' : ''}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${escapeHtml(m.Kelas)}</span>
-            </div>
-          `).join('');
-          qDD.querySelectorAll('.autocomplete-item').forEach(el => {
-            el.addEventListener('mousedown', (e) => {
-              e.preventDefault();
-              selectedQuick = { kelas: el.dataset.k, genus: el.dataset.g };
-              qInp.value = el.dataset.g;
-              qDD.classList.add('hidden');
-            });
-          });
-        }
-        qDD.classList.remove('hidden');
-      });
-      qInp.addEventListener('blur', () => setTimeout(() => qDD.classList.add('hidden'), 150));
-      qInp.addEventListener('focus', () => qInp.dispatchEvent(new Event('input')));
-      qInp.addEventListener('keydown', e => {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
-        const first = qDD.querySelector('.autocomplete-item');
-        if (!selectedQuick && qInp.value.trim() && first) selectedQuick = { kelas: first.dataset.k, genus: first.dataset.g };
-        document.getElementById('quickAddGenusBtn').click();
-        qDD.classList.add('hidden');
-      });
-      document.getElementById('quickAddGenusBtn').addEventListener('click', () => {
-        if (!selectedQuick && qInp.value.trim()) {
-          const ex = state.genusDb.find(g => g.Jenis === state.kategori && g.Genus.toLowerCase() === qInp.value.trim().toLowerCase());
-          if (ex) selectedQuick = { kelas: ex.Kelas, genus: ex.Genus };
-        }
-        if (!selectedQuick) { showToast('Pilih genus dari daftar terlebih dahulu.', 'error'); return; }
-        addRowToMatrix(state.kategori, selectedQuick.kelas, selectedQuick.genus);
-        qInp.value = '';
-        selectedQuick = null;
-      });
-
-      // Filters
-      document.getElementById('filterCatRekap').addEventListener('change', renderRekap);
-      document.getElementById('dbSearchInput').addEventListener('input', renderDatabaseTable);
-
-      // Exports Excel (.xlsx) - Hitung & Hasil
-      document.getElementById('exportHitungBtn').addEventListener('click', () => {
-        if (typeof XLSX === 'undefined') {
-          showToast('Library SheetJS gagal dimuat. Periksa koneksi internet.', 'error');
-          return;
-        }
-        try {
-          const wb = XLSX.utils.book_new();
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildHitAOA('Fitoplankton')), 'Fito hit');
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Fitoplankton', true)), 'ni hit fito');
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildHitAOA('Zooplankton')), 'Zoo hit');
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Zooplankton', true)), 'ni hit zoo');
-          if ((state.activeRows.Bentos || []).length > 0) {
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildHitAOA('Bentos')), 'Bentos hit');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Bentos', true)), 'ni hit bentos');
-          }
-          const safeKode = (state.kodeSampel || 'Plankton').replace(/[^a-zA-Z0-9_-]/g, '_');
-          XLSX.writeFile(wb, `Hitung_Data_Plankton_${safeKode}.xlsx`);
-          showToast('Hitung_Data_Plankton.xlsx berhasil diunduh!');
-        } catch (err) {
-          console.error(err);
-          showToast('Gagal membuat file Excel perhitungan.', 'error');
-        }
-      });
-
-      document.getElementById('exportHasilBtn').addEventListener('click', () => {
-        if (typeof XLSX === 'undefined') {
-          showToast('Library SheetJS gagal dimuat. Periksa koneksi internet.', 'error');
-          return;
-        }
-        try {
-          const wb = XLSX.utils.book_new();
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Fitoplankton', false)), 'Fito');
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Zooplankton', false)), 'Zoo');
-          if ((state.activeRows.Bentos || []).length > 0) {
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildNiAOA('Bentos', false)), 'Bentos');
-          }
-          const safeKode = (state.kodeSampel || 'Plankton').replace(/[^a-zA-Z0-9_-]/g, '_');
-          XLSX.writeFile(wb, `Hasil_Data_Plankton_${safeKode}.xlsx`);
-          showToast('Hasil_Data_Plankton.xlsx berhasil diunduh!');
-        } catch (err) {
-          console.error(err);
-          showToast('Gagal membuat file Excel hasil.', 'error');
-        }
-      });
-
-      // CSV Import
-      function handleCsvImportFile(file, inputEl) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const text = ev.target.result;
-          const added = mergeCsvTextIntoDb(text);
-          showToast(`${added} genus baru dari "${file.name}" berhasil dimasukkan!`);
-        };
-        reader.readAsText(file);
-        if (inputEl) inputEl.value = '';
+        aoa.push(["Indeks Keragaman (H')", ...idxs.map(x => Number(x.H.toFixed(6)))]);
+        aoa.push(['Indeks Keseragaman (E)', ...idxs.map(x => Number(x.E.toFixed(6)))]);
+        aoa.push(['Indeks Dominansi (C)', ...idxs.map(x => Number(x.C.toFixed(6)))]);
       }
 
-      function mergeCsvTextIntoDb(text) {
-        const lines = String(text || '').split(/\r?\n/).filter(l => l.trim());
-        const set = new Set(state.genusDb.map(g => `${g.Jenis}||${g.Genus.toLowerCase()}`));
-        let added = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const sep = lines[0].includes(';') ? ';' : ',';
-          const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, '').trim());
-          if (cols.length < 3 || !cols[2]) continue;
-          const j = normalizeJenis(cols[0]);
-          const k = `${j}||${cols[2].toLowerCase()}`;
-          if (!set.has(k)) {
-            set.add(k);
-            state.genusDb.push({
-              Jenis: j,
-              Kelas: (cols[1] || 'TIDAK DIKETAHUI').toUpperCase(),
-              Genus: cols[2],
-              Habitat: (cols[3] || '').toUpperCase().replace(/[^LPT]/g, '')
-            });
-            state.deletedGenera = (state.deletedGenera || []).filter(x => x !== `${j}||${cols[2].toLowerCase()}`);
-            added++;
-          }
-        }
-        if (added > 0) {
-          state.genusDb.sort((a, b) => a.Jenis.localeCompare(b.Jenis) || a.Kelas.localeCompare(b.Kelas) || a.Genus.localeCompare(b.Genus));
-          saveState();
-          renderAll();
-        }
-        return added;
-      }
-
-      async function tryAutoLoadLocalCsv() {
-        for (const fname of ['database_genus_4.csv', 'database_genus.csv']) {
-          try {
-            const res = await fetch(`./${fname}`);
-            if (res.ok) {
-              const txt = await res.text();
-              const added = mergeCsvTextIntoDb(txt);
-              if (added > 0) showToast(`Auto-load: ${added} genus dari ${fname} dimuat.`);
-              break;
-            }
-          } catch (e) { /* berjalan via file:// atau file tidak tersedia */ }
-        }
-      }
-      tryAutoLoadLocalCsv();
-
-      document.getElementById('csvUploadInput').addEventListener('change', (e) => handleCsvImportFile(e.target.files[0], e.target));
-      document.getElementById('headerCsvUploadInput').addEventListener('change', (e) => handleCsvImportFile(e.target.files[0], e.target));
-
-      // WoRMS API
-      document.getElementById('wormsSearchBtn').addEventListener('click', async () => {
-        const q = document.getElementById('wormsQueryInput').value.trim();
-        const box = document.getElementById('wormsResultBox');
-        if (!q) return;
-        updateQuickRefLinks(q);
-        box.className = 'rounded-lg p-3 text-xs border bg-slate-50 border-slate-200';
-        box.textContent = 'Mencari di WoRMS...';
-        box.classList.remove('hidden');
-        try {
-          const res = await fetch(`https://www.marinespecies.org/rest/AphiaRecordsByName/${encodeURIComponent(q)}?like=true&marine_only=false`);
-          const data = await res.json();
-          if (Array.isArray(data) && data.length) {
-            const best = data.find(r => r.status === 'accepted' && r.rank === 'Genus') || data[0];
-            box.className = 'rounded-lg p-3 text-xs border bg-emeraldlab-50 border-emeraldlab-200 text-emeraldlab-800';
-            box.innerHTML = `<b>WoRMS:</b> ${formatScientificHtml(best.scientificname)} · Filum: ${escapeHtml(best.phylum || '-')} · Kelas: ${escapeHtml(best.class || '-')}`;
-            document.getElementById('manualKelas').value = (best.class || best.phylum || '').toUpperCase();
-            document.getElementById('manualGenus').value = `${best.scientificname} sp.`;
-          } else {
-            box.className = 'rounded-lg p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800';
-            box.textContent = 'Tidak ditemukan di WoRMS. Coba cek lewat tautan GBIF / AlgaeBase di bawah.';
-          }
-        } catch (err) {
-          box.className = 'rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800';
-          box.textContent = 'Gagal terhubung ke API WoRMS.';
-        }
-      });
-
-      // GBIF API
-      document.getElementById('gbifSearchBtn').addEventListener('click', async () => {
-        const q = document.getElementById('wormsQueryInput').value.trim();
-        const box = document.getElementById('wormsResultBox');
-        if (!q) return;
-        updateQuickRefLinks(q);
-        box.className = 'rounded-lg p-3 text-xs border bg-slate-50 border-slate-200';
-        box.textContent = 'Mencari di GBIF...';
-        box.classList.remove('hidden');
-        try {
-          const res = await fetch(`https://api.gbif.org/v1/species/match?name=${encodeURIComponent(q)}`);
-          const data = await res.json();
-          if (data && data.usageKey) {
-            box.className = 'rounded-lg p-3 text-xs border bg-sky-50 border-sky-200 text-sky-900';
-            box.innerHTML = `<b>GBIF:</b> ${formatScientificHtml(data.canonicalName || data.scientificName)} · Filum: ${escapeHtml(data.phylum || '-')} · Kelas: ${escapeHtml(data.class || '-')} (${escapeHtml(data.status || '-')})`;
-            document.getElementById('manualKelas').value = (data.class || data.phylum || '').toUpperCase();
-            document.getElementById('manualGenus').value = `${data.canonicalName || q} sp.`;
-          } else {
-            box.className = 'rounded-lg p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800';
-            box.textContent = 'Tidak ditemukan di GBIF.';
-          }
-        } catch (err) {
-          box.className = 'rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800';
-          box.textContent = 'Gagal terhubung ke API GBIF.';
-        }
-      });
-
-      // Manual Genus Form
-      document.getElementById('manualGenusForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const jenis = document.getElementById('manualJenis').value;
-        const kelas = document.getElementById('manualKelas').value.trim().toUpperCase();
-        const genus = document.getElementById('manualGenus').value.trim();
-        if (!genus) return;
-        if (!state.genusDb.some(g => g.Jenis === jenis && g.Genus.toLowerCase() === genus.toLowerCase())) {
-          state.genusDb.push({ Jenis: jenis, Kelas: kelas || 'TIDAK DIKETAHUI', Genus: genus });
-          saveState();
-          renderDatabaseTable();
-          showToast(`Genus "${genus}" disimpan ke database.`);
-        }
-        addRowToMatrix(jenis, kelas || 'TIDAK DIKETAHUI', genus);
-        document.getElementById('manualGenus').value = '';
-      });
-
-      // Backup / Restore JSON
-      document.getElementById('backupJsonBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `backup_kalkulator_goran_${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-      });
-      document.getElementById('jsonRestoreInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const p = JSON.parse(ev.target.result);
-            state = { ...state, ...p };
-            upgradeState();
-            saveState(); renderAll();
-            showToast('Backup JSON berhasil dipulihkan!');
-          } catch (err) { showToast('File JSON tidak valid.', 'error'); }
-        };
-        reader.readAsText(file);
-      });
-
-      // Clear Modal
-      document.getElementById('clearAllBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
-      document.getElementById('quickResetBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
-      document.getElementById('cancelClearBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
-      document.getElementById('confirmClearBtn').addEventListener('click', () => {
-        state.kodeSampel = '';
-        state.subcodes = [''];
-        state.activeRows = { Fitoplankton: [], Zooplankton: [], Bentos: [] };
-        state.counts = {};
-        state.params = {};
-        state.lockedSubcodes = {};
-        state.recentGenera = [];
-        saveState();
-        renderAll();
-        document.getElementById('confirmModal').classList.add('hidden');
-        showToast('Kode lab, genus, dan semua angka cacahan berhasil direset.', 'info');
-      });
-
-      // Registrasi Service Worker untuk PWA / APK (PWABuilder)
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('Service Worker gagal didaftarkan:', err);
-        });
-      }
-    });
-  </script>
-</body>
-</html>
+      return XLSX.utils.aoa_to_sheet(aoa
