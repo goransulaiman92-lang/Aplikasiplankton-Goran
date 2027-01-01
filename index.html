@@ -1818,4 +1818,387 @@
         aoa.push(['Indeks Dominansi (C)', ...idxs.map(x => Number(x.C.toFixed(6)))]);
       }
 
-      return XLSX.utils.aoa_to_sheet(aoa
+      return XLSX.utils.aoa_to_sheet(aoa);
+    }
+
+    // ========================================================
+    // 8. INIT & EVENT LISTENERS
+    // ========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      syncControlStates();
+      renderAll();
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.main-tab-btn').forEach(b => {
+            const act = b === btn;
+            b.classList.toggle('border-emeraldlab-600', act);
+            b.classList.toggle('text-ocean-900', act);
+            b.classList.toggle('font-bold', act);
+            b.classList.toggle('border-transparent', !act);
+            b.classList.toggle('text-slate-500', !act);
+          });
+          document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
+          document.getElementById(btn.dataset.mainTab).classList.remove('hidden');
+          const stickyBar = document.getElementById('stickyAddGenusBar');
+          if (stickyBar) stickyBar.classList.toggle('hidden', btn.dataset.mainTab !== 'viewMatrix');
+        });
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.kategori = btn.dataset.cat;
+          syncControlStates();
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('inputKodeSampel').addEventListener('input', (e) => {
+        state.kodeSampel = e.target.value;
+        saveState();
+        renderMatrix();
+      });
+
+      document.getElementById('modeCacahanBtn').addEventListener('click', () => {
+        state.displayMode = 'cacahan';
+        syncControlStates();
+        saveState();
+        renderMatrix();
+      });
+      document.getElementById('modeKelimpahanBtn').addEventListener('click', () => {
+        state.displayMode = 'kelimpahan';
+        syncControlStates();
+        saveState();
+        renderMatrix();
+      });
+
+      document.getElementById('toggleParamsBtn').addEventListener('click', () => document.getElementById('paramsDrawer').classList.toggle('hidden'));
+      document.getElementById('closeParamsBtn').addEventListener('click', () => document.getElementById('paramsDrawer').classList.add('hidden'));
+
+      document.getElementById('openAddSubcodeBtn').addEventListener('click', () => {
+        document.getElementById('addSubcodeModal').classList.remove('hidden');
+        document.getElementById('newSubcodeInput').focus();
+      });
+      document.getElementById('cancelAddSubcodeBtn').addEventListener('click', () => document.getElementById('addSubcodeModal').classList.add('hidden'));
+      document.getElementById('confirmAddSubcodeBtn').addEventListener('click', () => {
+        const sc = document.getElementById('newSubcodeInput').value.trim();
+        if (!sc) return;
+        if (!state.subcodes.includes(sc)) {
+          state.subcodes = state.subcodes.filter(Boolean);
+          state.subcodes.push(sc);
+          saveState();
+          renderAll();
+          showToast(`Subkode ${sc} ditambahkan!`);
+        }
+        document.getElementById('newSubcodeInput').value = '';
+        document.getElementById('addSubcodeModal').classList.add('hidden');
+      });
+
+      document.getElementById('newSubcodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('confirmAddSubcodeBtn').click(); });
+      document.getElementById('dbHabitat').addEventListener('change', renderDatabaseTable);
+      const logSel = document.getElementById('logBentos');
+      logSel.value = state.logBentos || 'log2';
+      logSel.addEventListener('change', () => { state.logBentos = logSel.value; saveState(); renderAll(); });
+      document.getElementById('exportDbBtn').addEventListener('click', () => {
+        const csv = ['Jenis;Kelas;Genus;Habitat', ...state.genusDb.map(g => [g.Jenis, g.Kelas, g.Genus, g.Habitat || ''].join(';'))].join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+        a.download = 'database_genus.csv';
+        a.click();
+      });
+
+      document.addEventListener('keydown', jumpByInitial, true);
+      const clearCol = () => document.querySelectorAll('#matrixThead th.col-active').forEach(th => th.classList.remove('col-active'));
+      document.addEventListener('focusin', e => {
+        clearCol();
+        if (!e.target.classList.contains('excel-cell-input')) return;
+        const th = document.querySelectorAll('#matrixThead tr:nth-child(2) th')[e.target.closest('td').cellIndex - 1];
+        if (th) th.classList.add('col-active');
+      });
+      document.addEventListener('focusout', clearCol);
+      document.addEventListener('wheel', e => {
+        const t = document.activeElement;
+        if (t && t.type === 'number' && e.target === t) t.blur();
+      }, { passive: true });
+
+      const qInp = document.getElementById('quickGenusSearch');
+      const qDD = document.getElementById('quickAutocomplete');
+      let selectedQuick = null;
+      qInp.addEventListener('input', () => {
+        selectedQuick = null;
+        const q = qInp.value.trim().toLowerCase();
+        const have = new Set((state.activeRows[state.kategori] || []).map(r => r.genus.toLowerCase()));
+        const inTable = g => have.has(g.Genus.toLowerCase());
+        const matches = state.genusDb.filter(g => g.Jenis === state.kategori && inHabitat(g, document.getElementById('quickHabitat').value) && (!q || g.Genus.toLowerCase().includes(q) || g.Kelas.toLowerCase().includes(q)))
+          .sort((a, b) => inTable(b) - inTable(a) || b.Genus.toLowerCase().startsWith(q) - a.Genus.toLowerCase().startsWith(q) || a.Genus.localeCompare(b.Genus))
+          .slice(0, 80);
+        if (matches.length === 0) {
+          qDD.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">Tidak ditemukan di database. Tambahkan di tab <b>Database &amp; Referensi Taksonomi</b>.</div>`;
+        } else {
+          qDD.innerHTML = matches.map(m => `
+            <div data-g="${escapeHtml(m.Genus)}" data-k="${escapeHtml(m.Kelas)}" class="autocomplete-item cursor-pointer px-3 py-2 flex items-center justify-between text-xs">
+              <span class="font-medium">${formatScientificHtml(m.Genus)}${inTable(m) ? ' <b class="text-emeraldlab-600">✓ di tabel</b>' : ''}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${escapeHtml(m.Kelas)}</span>
+            </div>
+          `).join('');
+          qDD.querySelectorAll('.autocomplete-item').forEach(el => {
+            el.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              selectedQuick = { kelas: el.dataset.k, genus: el.dataset.g };
+              qInp.value = el.dataset.g;
+              qDD.classList.add('hidden');
+            });
+          });
+        }
+        qDD.classList.remove('hidden');
+      });
+      qInp.addEventListener('blur', () => setTimeout(() => qDD.classList.add('hidden'), 150));
+      qInp.addEventListener('focus', () => qInp.dispatchEvent(new Event('input')));
+      qInp.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const first = qDD.querySelector('.autocomplete-item');
+        if (!selectedQuick && qInp.value.trim() && first) selectedQuick = { kelas: first.dataset.k, genus: first.dataset.g };
+        document.getElementById('quickAddGenusBtn').click();
+        qDD.classList.add('hidden');
+      });
+      document.getElementById('quickAddGenusBtn').addEventListener('click', () => {
+        if (!selectedQuick && qInp.value.trim()) {
+          const ex = state.genusDb.find(g => g.Jenis === state.kategori && g.Genus.toLowerCase() === qInp.value.trim().toLowerCase());
+          if (ex) selectedQuick = { kelas: ex.Kelas, genus: ex.Genus };
+        }
+        if (!selectedQuick) { showToast('Pilih genus dari daftar terlebih dahulu.', 'error'); return; }
+        addRowToMatrix(state.kategori, selectedQuick.kelas, selectedQuick.genus);
+        qInp.value = '';
+        selectedQuick = null;
+      });
+
+      document.getElementById('filterCatRekap').addEventListener('change', renderRekap);
+      document.getElementById('dbSearchInput').addEventListener('input', renderDatabaseTable);
+
+      // Exports Excel (.xlsx) - Hitung & Hasil
+      document.getElementById('exportHitungBtn').addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library SheetJS gagal dimuat. Periksa koneksi internet.', 'error');
+          return;
+        }
+        try {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, buildHitWorksheet('Fitoplankton'), 'Fito hit');
+          XLSX.utils.book_append_sheet(wb, buildNiWorksheet('Fitoplankton', true), 'ni hit fito');
+          XLSX.utils.book_append_sheet(wb, buildHitWorksheet('Zooplankton'), 'Zoo hit');
+          XLSX.utils.book_append_sheet(wb, buildNiWorksheet('Zooplankton', true), 'ni hit zoo');
+          if ((state.activeRows.Bentos || []).length > 0) {
+            XLSX.utils.book_append_sheet(wb, buildHitWorksheet('Bentos'), 'Bentos hit');
+            XLSX.utils.book_append_sheet(wb, buildNiWorksheet('Bentos', true), 'ni hit bentos');
+          }
+          const safeKode = (state.kodeSampel || 'Plankton').replace(/[^a-zA-Z0-9_-]/g, '_');
+          XLSX.writeFile(wb, `Hitung_Data_Plankton_${safeKode}.xlsx`);
+          showToast('Hitung_Data_Plankton.xlsx berhasil diunduh beserta rumus & format nama ilmiah!');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membuat file Excel perhitungan.', 'error');
+        }
+      });
+
+      document.getElementById('exportHasilBtn').addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library SheetJS gagal dimuat. Periksa koneksi internet.', 'error');
+          return;
+        }
+        try {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, buildNiWorksheet('Fitoplankton', false), 'Fito');
+          XLSX.utils.book_append_sheet(wb, buildNiWorksheet('Zooplankton', false), 'Zoo');
+          if ((state.activeRows.Bentos || []).length > 0) {
+            XLSX.utils.book_append_sheet(wb, buildNiWorksheet('Bentos', false), 'Bentos');
+          }
+          const safeKode = (state.kodeSampel || 'Plankton').replace(/[^a-zA-Z0-9_-]/g, '_');
+          XLSX.writeFile(wb, `Hasil_Data_Plankton_${safeKode}.xlsx`);
+          showToast('Hasil_Data_Plankton.xlsx berhasil diunduh beserta rumus & format nama ilmiah!');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membuat file Excel hasil.', 'error');
+        }
+      });
+
+      function handleCsvImportFile(file, inputEl) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = ev.target.result;
+          const added = mergeCsvTextIntoDb(text);
+          showToast(`${added} genus baru dari "${file.name}" berhasil dimasukkan!`);
+        };
+        reader.readAsText(file);
+        if (inputEl) inputEl.value = '';
+      }
+
+      function mergeCsvTextIntoDb(text) {
+        const lines = String(text || '').split(/\r?\n/).filter(l => l.trim());
+        const set = new Set(state.genusDb.map(g => `${g.Jenis}||${g.Genus.toLowerCase()}`));
+        let added = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const sep = lines[0].includes(';') ? ';' : ',';
+          const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, '').trim());
+          if (cols.length < 3 || !cols[2]) continue;
+          const j = normalizeJenis(cols[0]);
+          const k = `${j}||${cols[2].toLowerCase()}`;
+          if (!set.has(k)) {
+            set.add(k);
+            state.genusDb.push({
+              Jenis: j,
+              Kelas: (cols[1] || 'TIDAK DIKETAHUI').toUpperCase(),
+              Genus: cols[2],
+              Habitat: (cols[3] || '').toUpperCase().replace(/[^LPT]/g, '')
+            });
+            state.deletedGenera = (state.deletedGenera || []).filter(x => x !== `${j}||${cols[2].toLowerCase()}`);
+            added++;
+          }
+        }
+        if (added > 0) {
+          state.genusDb.sort((a, b) => a.Jenis.localeCompare(b.Jenis) || a.Kelas.localeCompare(b.Kelas) || a.Genus.localeCompare(b.Genus));
+          saveState();
+          renderAll();
+        }
+        return added;
+      }
+
+      async function tryAutoLoadLocalCsv() {
+        for (const fname of ['database_genus_4.csv', 'database_genus.csv']) {
+          try {
+            const res = await fetch(`./${fname}`);
+            if (res.ok) {
+              const txt = await res.text();
+              const added = mergeCsvTextIntoDb(txt);
+              if (added > 0) showToast(`Auto-load: ${added} genus dari ${fname} dimuat.`);
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+      tryAutoLoadLocalCsv();
+
+      document.getElementById('csvUploadInput').addEventListener('change', (e) => handleCsvImportFile(e.target.files[0], e.target));
+      document.getElementById('headerCsvUploadInput').addEventListener('change', (e) => handleCsvImportFile(e.target.files[0], e.target));
+
+      document.getElementById('wormsSearchBtn').addEventListener('click', async () => {
+        const q = document.getElementById('wormsQueryInput').value.trim();
+        const box = document.getElementById('wormsResultBox');
+        if (!q) return;
+        updateQuickRefLinks(q);
+        box.className = 'rounded-lg p-3 text-xs border bg-slate-50 border-slate-200';
+        box.textContent = 'Mencari di WoRMS...';
+        box.classList.remove('hidden');
+        try {
+          const res = await fetch(`https://www.marinespecies.org/rest/AphiaRecordsByName/${encodeURIComponent(q)}?like=true&marine_only=false`);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            const best = data.find(r => r.status === 'accepted' && r.rank === 'Genus') || data[0];
+            box.className = 'rounded-lg p-3 text-xs border bg-emeraldlab-50 border-emeraldlab-200 text-emeraldlab-800';
+            box.innerHTML = `<b>WoRMS:</b> ${formatScientificHtml(best.scientificname)} · Filum: ${escapeHtml(best.phylum || '-')} · Kelas: ${escapeHtml(best.class || '-')}`;
+            document.getElementById('manualKelas').value = (best.class || best.phylum || '').toUpperCase();
+            document.getElementById('manualGenus').value = `${best.scientificname} sp.`;
+          } else {
+            box.className = 'rounded-lg p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800';
+            box.textContent = 'Tidak ditemukan di WoRMS. Coba cek lewat tautan GBIF / AlgaeBase di bawah.';
+          }
+        } catch (err) {
+          box.className = 'rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800';
+          box.textContent = 'Gagal terhubung ke API WoRMS.';
+        }
+      });
+
+      document.getElementById('gbifSearchBtn').addEventListener('click', async () => {
+        const q = document.getElementById('wormsQueryInput').value.trim();
+        const box = document.getElementById('wormsResultBox');
+        if (!q) return;
+        updateQuickRefLinks(q);
+        box.className = 'rounded-lg p-3 text-xs border bg-slate-50 border-slate-200';
+        box.textContent = 'Mencari di GBIF...';
+        box.classList.remove('hidden');
+        try {
+          const res = await fetch(`https://api.gbif.org/v1/species/match?name=${encodeURIComponent(q)}`);
+          const data = await res.json();
+          if (data && data.usageKey) {
+            box.className = 'rounded-lg p-3 text-xs border bg-sky-50 border-sky-200 text-sky-900';
+            box.innerHTML = `<b>GBIF:</b> ${formatScientificHtml(data.canonicalName || data.scientificName)} · Filum: ${escapeHtml(data.phylum || '-')} · Kelas: ${escapeHtml(data.class || '-')} (${escapeHtml(data.status || '-')})`;
+            document.getElementById('manualKelas').value = (data.class || data.phylum || '').toUpperCase();
+            document.getElementById('manualGenus').value = `${data.canonicalName || q} sp.`;
+          } else {
+            box.className = 'rounded-lg p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800';
+            box.textContent = 'Tidak ditemukan di GBIF.';
+          }
+        } catch (err) {
+          box.className = 'rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800';
+          box.textContent = 'Gagal terhubung ke API GBIF.';
+        }
+      });
+
+      document.getElementById('manualGenusForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const jenis = document.getElementById('manualJenis').value;
+        const kelas = document.getElementById('manualKelas').value.trim().toUpperCase();
+        const genus = document.getElementById('manualGenus').value.trim();
+        if (!genus) return;
+        if (!state.genusDb.some(g => g.Jenis === jenis && g.Genus.toLowerCase() === genus.toLowerCase())) {
+          state.genusDb.push({ Jenis: jenis, Kelas: kelas || 'TIDAK DIKETAHUI', Genus: genus });
+          saveState();
+          renderDatabaseTable();
+          showToast(`Genus "${genus}" disimpan ke database.`);
+        }
+        addRowToMatrix(jenis, kelas || 'TIDAK DIKETAHUI', genus);
+        document.getElementById('manualGenus').value = '';
+      });
+
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `backup_kalkulator_goran_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      });
+      document.getElementById('jsonRestoreInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            state = { ...state, ...p };
+            upgradeState();
+            saveState(); renderAll();
+            showToast('Backup JSON berhasil dipulihkan!');
+          } catch (err) { showToast('File JSON tidak valid.', 'error'); }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
+      document.getElementById('quickResetBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
+      document.getElementById('cancelClearBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
+      document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        state.kodeSampel = '';
+        state.subcodes = [''];
+        state.activeRows = { Fitoplankton: [], Zooplankton: [], Bentos: [] };
+        state.counts = {};
+        state.params = {};
+        state.lockedSubcodes = {};
+        state.recentGenera = [];
+        saveState();
+        renderAll();
+        document.getElementById('confirmModal').classList.add('hidden');
+        showToast('Kode lab, genus, dan semua angka cacahan berhasil direset.', 'info');
+      });
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service Worker gagal didaftarkan:', err);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
