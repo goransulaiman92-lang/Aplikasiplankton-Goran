@@ -195,6 +195,65 @@
 </head>
 <body class="min-h-screen font-sans antialiased flex flex-col">
 
+  <!-- KUNCI IZIN PEMILIK -->
+  <div id="izinGate" style="position:fixed;inset:0;z-index:1000;background:#083A4F;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:system-ui,sans-serif">
+    <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;color:#0F172A;font-size:14px;line-height:1.5">
+      <h2 style="font-size:17px;font-weight:800;margin:0 0 6px">🔒 Perlu izin pemilik (Goran)</h2>
+      <p style="margin:0 0 10px">Kirim ID perangkat ini ke Goran, lalu tempel kode izin yang Anda terima.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+        <code id="izinId" style="flex:1;background:#F0F9FC;border:1px solid #CBD5E1;border-radius:8px;padding:8px;font-size:16px;font-weight:700">-</code>
+        <button type="button" id="izinSalin" style="padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff">Salin</button>
+      </div>
+      <textarea id="izinKode" rows="4" placeholder="Tempel kode izin di sini" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:8px;padding:8px;font-size:13px"></textarea>
+      <p id="izinPesan" style="color:#B91C1C;margin:6px 0;min-height:21px"></p>
+      <button type="button" id="izinBuka" style="width:100%;padding:11px;border:0;border-radius:10px;background:#059669;color:#fff;font-weight:700">Buka aplikasi</button>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const PUB = {"key_ops":["verify"],"ext":true,"kty":"EC","x":"vDMbKWVkz5Z2_ARPjvAoHkr54IH98SFI-YzDAX_Fi4I","y":"ywZ4n1e7p15RiYk7EUeSQL70WO0iQRG2IReHRjWS8D8","crv":"P-256"};
+    const gate = document.getElementById('izinGate'), msg = document.getElementById('izinPesan');
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    let id = get('goran_device_id');
+    if (!id) {
+      id = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      set('goran_device_id', id);
+    }
+    document.getElementById('izinId').textContent = id;
+    const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const lock = on => {
+      [...document.body.children].forEach(el => { if (el !== gate && el.tagName !== 'SCRIPT') el.inert = on; });
+      gate.style.display = on ? 'flex' : 'none';
+    };
+    async function periksa(kode) {
+      if (!window.crypto || !crypto.subtle) return 'Buka aplikasi lewat alamat https.';
+      try {
+        const [p, s] = kode.replace(/\s/g, '').split('.');
+        const key = await crypto.subtle.importKey('jwk', PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+        if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, bytes(s), bytes(p))) return 'Kode izin tidak sah.';
+        const d = JSON.parse(new TextDecoder().decode(bytes(p)));
+        if (d.d !== id) return 'Kode ini untuk perangkat lain.';
+        if (d.e && Date.now() > new Date(d.e + 'T23:59:59').getTime()) return 'Izin sudah habis pada ' + d.e + '. Minta kode baru.';
+        return '';
+      } catch (e) { return 'Format kode salah. Salin ulang seluruh kode.'; }
+    }
+    async function buka(kode, tampilkanError) {
+      const err = await periksa(kode);
+      if (!err) { set('goran_izin', kode); lock(false); }
+      else { lock(true); if (tampilkanError) msg.textContent = err; }
+    }
+    document.getElementById('izinSalin').onclick = () => navigator.clipboard && navigator.clipboard.writeText(id);
+    document.getElementById('izinBuka').onclick = () => buka(document.getElementById('izinKode').value, true);
+    document.addEventListener('DOMContentLoaded', () => {
+      lock(true);
+      const saved = get('goran_izin');
+      if (saved) buka(saved, true);
+      setInterval(() => { const s = get('goran_izin'); if (s && gate.style.display === 'none') buka(s, true); }, 60000);
+    });
+  })();
+  </script>
+
   <!-- TOP NAVIGATION HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
